@@ -255,7 +255,7 @@ export default function PresetsTab() {
                 type="button"
                 onClick={handleAssign}
                 disabled={!assignCareLinkId || assignSubmitting}
-                className="h-10 px-5 rounded-xl bg-yellow-400 font-semibold text-gray-900 hover:bg-yellow-500 disabled:opacity-60 transition"
+                className="h-10 px-5 rounded-xl bg-orange-500 font-semibold text-white hover:bg-orange-600 disabled:opacity-60 transition"
               >
                 {assignSubmitting ? "Criando..." : "Criar plano"}
               </button>

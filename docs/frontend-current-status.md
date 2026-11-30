@@ -1,12 +1,12 @@
 # Status Atual do Frontend
 
-> Última atualização: 19/10/2026
+> Última atualização: 30/11/2026
 
 ## Resumo do estágio atual
 
-O frontend é uma aplicação integrada de ponta a ponta com o backend. Além dos fluxos do MVP (autenticação, pacientes, planos, dieta, lista de compras, mensagens, perfil), ganhou entre agosto e outubro de 2026: **caixa de entrada de notificações, preferências e lembretes**, **presets de planos alimentares**, **envio de imagens no chat e upload de foto de perfil**, **checklist da dieta persistido no backend**, **visão agregada de pacientes** para o nutricionista e o **livro de receitas**, com receitas públicas/privadas, exportação em PDF e compartilhamento no chat. Também recebeu identidade visual própria (logo) e está publicado na Vercel.
+O frontend é uma aplicação integrada de ponta a ponta com o backend. Além dos fluxos do MVP (autenticação, pacientes, planos, dieta, lista de compras, mensagens, perfil), ganhou entre agosto e novembro de 2026: **caixa de entrada de notificações, preferências e lembretes**, **presets de planos alimentares**, **envio de imagens no chat e upload de foto de perfil**, **checklist da dieta persistido no backend**, **visão agregada de pacientes** para o nutricionista, o **livro de receitas** (públicas/privadas, PDF, compartilhamento no chat), o **diário de refeições com fotos** avaliadas pelo nutricionista e as **consultas**. Também recebeu identidade visual própria (logo) e está publicado na Vercel.
 
-A aplicação tem **28 rotas** (`frontend/src/routes/index.tsx`), das quais 24 ficam atrás do guard `RequireAuth`.
+A aplicação tem **30 rotas** (`frontend/src/routes/index.tsx`), das quais 26 ficam atrás do guard `RequireAuth`.
 
 ## O que já foi implementado
 
@@ -15,8 +15,9 @@ A aplicação tem **28 rotas** (`frontend/src/routes/index.tsx`), das quais 24 f
 - React Router DOM v7, com rotas protegidas via `<RequireAuth />`; usuário logado que abre `/login` ou `/register` vai direto para `/app`
 - Axios centralizado em `lib/api.ts`: retry automático (até 2x) em falhas de rede e refresh do JWT em 401 com singleton `refreshPromise`
 - Token aplicado de forma síncrona no `AuthProvider` (corrige a corrida em que a primeira chamada de uma página saía sem `Authorization` e caía em modo demo)
-- Componentes reutilizáveis: `BackLink`, `ToggleSwitch`, `MealsEditor`, `FoodSearch`, `ReminderForm`, `PresetsTab`, `RecipeView`, `RecipeForm`, `RecipeModal`, `RecipeChatBox`, `RecipePickerModal`, `ShareRecipeModal`
-- Identidade visual: logo na navbar, login, cadastro, dashboard e favicon; laranja como cor primária
+- Componentes reutilizáveis: `BackLink`, `ToggleSwitch`, `MealsEditor`, `FoodSearch`, `ReminderForm`, `PresetsTab`, `RecipeView`, `RecipeForm`, `RecipeModal`, `RecipeChatBox`, `RecipePickerModal`, `ShareRecipeModal`, `MealLogForm`, `MealLogDetailModal`, `MealLogSummary`, `AppointmentForm`, `UpcomingAppointments`, `AvailabilityCalendar`, `AvailabilitySettingsModal`, `AppHeader`, `ThemeToggle`
+- Identidade visual: logo na navbar, login, cadastro, dashboard e favicon; laranja como cor primária; botões de ação principal em laranja (antes amarelos)
+- **Tema claro e escuro:** interruptor com ícones de sol e lua no canto superior direito da barra superior de todas as telas (inclusive landing, login, cadastro e configuração inicial do perfil). O tema claro é o padrão; a escolha fica salva no navegador. A impressão (PDFs) continua sempre clara.
 
 ### Telas públicas
 - `/` — landing page (hero, funcionalidades, planos de preço)
@@ -44,8 +45,24 @@ A aplicação tem **28 rotas** (`frontend/src/routes/index.tsx`), das quais 24 f
 - `/app/receitas/:id/imprimir` — versão para impressão / PDF (`window.print()`)
 - 24 receitas de sistema, públicas e somente leitura, disponíveis para todos
 
+### Diário de refeições (`/app/refeicoes`)
+- **Paciente:** botão **Enviar foto** — escolhe/tira a foto e informa o tipo de refeição (sugerido pelo horário), data e hora, e opcionalmente calorias, peso e observações (ex.: "troquei a maçã por pera"). Pode editar e excluir os próprios registros.
+- **Nutricionista:** escolhe o paciente (ou chega pelo botão **Refeições** em `/app/pacientes`) e, em cada foto, avalia com **✓ Aprovada**, **⚠ Atenção** ou **✗ Reprovada** (clicar de novo remove).
+- **Conversa** em cada foto: o nutricionista orienta ou parabeniza, e o paciente pode responder; cada um apaga os próprios comentários.
+- **Navegação por Dia / Semana / Mês**, com setas e "Hoje". Fotos agrupadas por dia, com miniatura, horário, avaliação e número de comentários.
+- **Progresso do período:** fotos enviadas, avaliadas, % de aprovação, atenção/reprovadas e gráfico de barras empilhadas por dia (semana) ou por semana (mês), com os números de cada coluna ao passar o mouse.
+- Notificações de foto nova, avaliação e comentário abrem direto a foto.
+
+### Consultas (`/app/consultas`)
+- **Disponibilidade (nutricionista):** quadro **Sua disponibilidade** com o botão **Editar disponibilidade** — dias de atendimento, horário de início e término, **duração padrão** das consultas, **endereço do consultório** e **link da chamada**. Sem configuração, vale o padrão **segunda a sexta, 09:00–18:00, 50 min**, e o quadro avisa isso.
+- **Paciente solicita pelo calendário:** escolhe nutricionista e modalidade, vê um **calendário do mês** com os dias disponíveis destacados, escolhe o dia e um dos horários livres. Não escolhe duração nem escreve endereço/link — o formulário só mostra o que o nutricionista definiu.
+- **Nutricionista marca** com data e hora livres, duração e local já preenchidos com a disponibilidade dele (pode ajustar só para aquela consulta).
+- A outra parte **confirma** ou **recusa**; qualquer um pode **remarcar** (volta a aguardar confirmação) ou **cancelar**; o nutricionista marca como **realizada** depois do horário.
+- Página dividida em **Aguardando sua resposta**, **Próximas consultas** e **Histórico**, com contadores no topo e link clicável para consultas online.
+- **Dashboard:** painel **Próximas consultas** com as 3 mais próximas e um aviso quando há consultas aguardando confirmação.
+
 ### Telas comuns
-- `/app` — Dashboard com cards por papel (incluindo Lembretes e Livro de Receitas), badges de mensagens e de notificações não lidas, banner de convites pendentes; erro ao carregar perfil tem tela própria com "tentar novamente"
+- `/app` — Dashboard com o painel de próximas consultas e cards por papel (incluindo Lembretes, Livro de Receitas, Diário de refeições e Consultas), badges de mensagens e de notificações não lidas, banner de convites pendentes; erro ao carregar perfil tem tela própria com "tentar novamente"
 - `/profile/setup`, `/profile/edit` — onboarding e edição completa de perfil, com **upload real de foto**
 - `/app/mensagens` — chat por polling (5s), com **envio de imagens** (validação no cliente, preview na bolha), **envio de receitas** (botão de chapéu de chef → escolhe uma receita do livro), indicador de lida e notificação nativa do navegador com a aba em segundo plano. A receita aparece como uma **box** com "Ver receita" e, para quem recebeu, **"Aceitar e salvar"** — que cria uma cópia privada no livro e passa a mostrar "Salva no seu livro →"
 - `/app/notificacoes` — caixa de entrada (lembretes, avisos de convite/plano, resumos de conversas), marcar como lida / marcar todas
@@ -63,7 +80,13 @@ Validado manualmente: build e dev server, navegação pelas rotas, cadastro/logi
 
 Verificado com Playwright no navegador: upload de imagem no chat, matching de receitas nas refeições de exemplo, dashboard agregado e persistência do checklist.
 
-> O livro de receitas (out/2026) ainda precisa passar pelo roteiro de validação manual: criar receitas pública e privada com dois usuários, salvar, editar, excluir, exportar PDF, compartilhar no chat e aceitar.
+Livro de receitas (out/2026): API testada ponta a ponta com duas contas e telas validadas manualmente.
+
+Diário de refeições e consultas (nov/2026): API testada ponta a ponta com duas contas (57 verificações) e telas validadas manualmente.
+
+> Disponibilidade e calendário de agendamento (nov/2026): API testada ponta a ponta com duas contas (33 verificações); build e lint passam, mas as telas ainda precisam do roteiro manual — configurar a disponibilidade como nutricionista e solicitar/remarcar uma consulta pelo calendário como paciente.
+
+> Tema escuro (nov/2026): build e lint passam e todas as classes de cor usadas têm par no tema escuro; falta conferir visualmente as telas no tema escuro.
 
 ## O que ainda não foi implementado
 
@@ -71,6 +94,9 @@ Verificado com Playwright no navegador: upload de imagem no chat, matching de re
 - testes automatizados (unitários ou E2E)
 - paginação ou virtualização em listas que podem crescer (planos, pacientes, mensagens, notificações, receitas)
 - foto nas receitas
+- visão de agenda (calendário) das consultas já marcadas — hoje o calendário existe só para escolher horário; as marcadas aparecem em listas
+- lembrete automático antes da consulta e bloqueio de datas específicas (férias, feriados)
+- comparação de progresso entre períodos no diário de refeições (ex.: semana atual × anterior)
 - sincronização da lista de compras entre dispositivos (ainda em `localStorage`)
 - notificações push reais (hoje as notificações só aparecem com o app aberto, via polling)
 
@@ -90,4 +116,4 @@ Verificado com Playwright no navegador: upload de imagem no chat, matching de re
 
 ## Estado do projeto em uma frase
 
-O frontend cobre todos os fluxos do MVP e mais (notificações, lembretes, presets, imagens, livro de receitas, adesão real e visão agregada do nutricionista), publicado na Vercel, faltando principalmente fechar o login social e adicionar testes automatizados.
+O frontend cobre todos os fluxos do MVP e mais (notificações, lembretes, presets, imagens, livro de receitas, diário de refeições com fotos, consultas, adesão real e visão agregada do nutricionista), publicado na Vercel, faltando principalmente fechar o login social e adicionar testes automatizados.

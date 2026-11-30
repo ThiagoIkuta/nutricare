@@ -16,6 +16,8 @@ import MyDiet from "../pages/MyDiet";
 import Messages from "../pages/Messages";
 import NotificationSettings from "../pages/NotificationSettings";
 import AdherencePrint from "../pages/AdherencePrint";
+import Appointments from "../pages/Appointments";
+import MealLogs from "../pages/MealLogs";
 import PatientPlanHistory from "../pages/PatientPlanHistory";
 import Patients from "../pages/Patients";
 import ProfileEdit from "../pages/ProfileEdit";
@@ -56,6 +58,8 @@ export default function AppRoutes() {
           <Route path="/app/lembretes" element={<Reminders />} />
           <Route path="/app/meus-planos" element={<PatientPlanHistory />} />
           <Route path="/app/relatorio-adesao" element={<AdherencePrint />} />
+          <Route path="/app/refeicoes" element={<MealLogs />} />
+          <Route path="/app/consultas" element={<Appointments />} />
           <Route path="/app/receitas" element={<RecipeBook />} />
           <Route path="/app/receitas/nova" element={<RecipeCreate />} />
           <Route path="/app/receitas/:id" element={<RecipeDetail />} />

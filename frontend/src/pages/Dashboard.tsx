@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
+import AppHeader from "../components/AppHeader";
 import { Link, Navigate } from "react-router-dom";
 import {
   Bell,
   BellRing,
   BookOpen,
+  CalendarDays,
+  Camera,
   ClipboardList,
   History,
   LogOut,
@@ -19,6 +22,7 @@ import { useProfile } from "../profile/useProfile";
 import { useUnreadMessages } from "../hooks/useUnreadMessages";
 import { useNotificationCounts } from "../hooks/useNotifications";
 import { api } from "../lib/api";
+import UpcomingAppointments from "../components/UpcomingAppointments";
 import logo from "../assets/logo.png";
 import type { ProfileDetails } from "../profile/types";
 
@@ -131,7 +135,7 @@ export default function Dashboard() {
     <main className="min-h-screen bg-gray-50">
 
       {/* Top bar */}
-      <header className="bg-white border-b border-gray-200 px-6 py-4">
+      <AppHeader>
         <div className="mx-auto max-w-4xl flex items-center justify-between">
           <span className="flex items-center gap-2 text-lg font-bold text-gray-900">
             <img src={logo} alt="" className="h-7 w-7 object-contain" />
@@ -168,7 +172,7 @@ export default function Dashboard() {
             </button>
           </div>
         </div>
-      </header>
+      </AppHeader>
 
       <div className="mx-auto max-w-4xl px-6 py-10 space-y-6">
 
@@ -269,6 +273,10 @@ export default function Dashboard() {
           )}
         </div>
 
+        {!isDemo && (base.role === "nutritionist" || base.role === "patient") && (
+          <UpcomingAppointments viewerRole={base.role} />
+        )}
+
         {/* Tools */}
         <div>
           <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-gray-400">
@@ -279,39 +287,53 @@ export default function Dashboard() {
             <div className="grid gap-4 sm:grid-cols-2">
               <ToolCard
                 to="/app/pacientes"
-                icon={<Users className="h-6 w-6 text-orange-500" />}
+                icon={<Users className="h-6 w-6 text-violet-500" />}
                 title="Pacientes"
                 description="Gerencie vínculos com seus pacientes"
-                color="orange"
+                tone="violet"
               />
               <ToolCard
                 to="/app/dietas"
                 icon={<ClipboardList className="h-6 w-6 text-orange-500" />}
                 title="Planos Alimentares"
                 description="Crie e gerencie dietas para seus pacientes"
-                color="orange"
+                tone="orange"
               />
               <ToolCard
                 to="/app/mensagens"
-                icon={<MessageSquare className="h-6 w-6 text-orange-500" />}
+                icon={<MessageSquare className="h-6 w-6 text-sky-500" />}
                 title="Mensagens"
                 description="Converse com seus pacientes"
-                color="orange"
+                tone="sky"
                 badge={unread.total}
               />
               <ToolCard
                 to="/app/lembretes"
-                icon={<Bell className="h-6 w-6 text-orange-500" />}
+                icon={<Bell className="h-6 w-6 text-amber-500" />}
                 title="Lembretes"
                 description="Configure lembretes de refeição e água para seus pacientes"
-                color="orange"
+                tone="amber"
               />
               <ToolCard
                 to="/app/receitas"
-                icon={<BookOpen className="h-6 w-6 text-orange-500" />}
+                icon={<BookOpen className="h-6 w-6 text-rose-500" />}
                 title="Livro de Receitas"
                 description="Crie, salve e compartilhe receitas com seus pacientes"
-                color="orange"
+                tone="rose"
+              />
+              <ToolCard
+                to="/app/refeicoes"
+                icon={<Camera className="h-6 w-6 text-indigo-500" />}
+                title="Diário de refeições"
+                description="Avalie as fotos de refeição dos seus pacientes"
+                tone="indigo"
+              />
+              <ToolCard
+                to="/app/consultas"
+                icon={<CalendarDays className="h-6 w-6 text-teal-500" />}
+                title="Consultas"
+                description="Marque e acompanhe as consultas com seus pacientes"
+                tone="teal"
               />
             </div>
           )}
@@ -323,43 +345,57 @@ export default function Dashboard() {
                 icon={<Salad className="h-6 w-6 text-orange-500" />}
                 title="Minha Dieta"
                 description="Veja suas refeições e marque como consumido"
-                color="orange"
+                tone="orange"
               />
               <ToolCard
                 to="/app/lista-de-compras"
                 icon={<ShoppingCart className="h-6 w-6 text-green-500" />}
                 title="Lista de Compras"
                 description="Gerada automaticamente da sua dieta"
-                color="green"
+                tone="green"
               />
               <ToolCard
                 to="/app/mensagens"
-                icon={<MessageSquare className="h-6 w-6 text-orange-500" />}
+                icon={<MessageSquare className="h-6 w-6 text-sky-500" />}
                 title="Mensagens"
                 description="Fale com seu nutricionista"
-                color="orange"
+                tone="sky"
                 badge={unread.total}
               />
               <ToolCard
                 to="/app/meus-planos"
-                icon={<History className="h-6 w-6 text-orange-500" />}
+                icon={<History className="h-6 w-6 text-violet-500" />}
                 title="Meus Planos"
                 description="Histórico de todos os planos alimentares"
-                color="orange"
+                tone="violet"
               />
               <ToolCard
                 to="/app/lembretes"
-                icon={<Bell className="h-6 w-6 text-orange-500" />}
+                icon={<Bell className="h-6 w-6 text-amber-500" />}
                 title="Lembretes"
                 description="Seus lembretes de refeição, água e outros"
-                color="orange"
+                tone="amber"
               />
               <ToolCard
                 to="/app/receitas"
-                icon={<BookOpen className="h-6 w-6 text-orange-500" />}
+                icon={<BookOpen className="h-6 w-6 text-rose-500" />}
                 title="Livro de Receitas"
                 description="Suas receitas, as salvas e as públicas"
-                color="orange"
+                tone="rose"
+              />
+              <ToolCard
+                to="/app/refeicoes"
+                icon={<Camera className="h-6 w-6 text-indigo-500" />}
+                title="Diário de refeições"
+                description="Envie fotos das refeições para o seu nutricionista avaliar"
+                tone="indigo"
+              />
+              <ToolCard
+                to="/app/consultas"
+                icon={<CalendarDays className="h-6 w-6 text-teal-500" />}
+                title="Consultas"
+                description="Suas consultas marcadas e pedidos de horário"
+                tone="teal"
               />
             </div>
           )}
@@ -369,32 +405,43 @@ export default function Dashboard() {
   );
 }
 
+// Fundo do ícone e borda no hover de cada ferramenta — as mesmas cores dos
+// cards de funcionalidades da página inicial. Os fundos claros têm par
+// translúcido no tema escuro (theme/dark.css).
+const TONES = {
+  orange: { tint: "bg-orange-50", hover: "hover:border-orange-300" },
+  violet: { tint: "bg-violet-50", hover: "hover:border-violet-300" },
+  sky: { tint: "bg-sky-50", hover: "hover:border-sky-300" },
+  amber: { tint: "bg-amber-50", hover: "hover:border-amber-300" },
+  rose: { tint: "bg-rose-50", hover: "hover:border-rose-300" },
+  indigo: { tint: "bg-indigo-50", hover: "hover:border-indigo-300" },
+  teal: { tint: "bg-teal-50", hover: "hover:border-teal-300" },
+  green: { tint: "bg-green-50", hover: "hover:border-green-300" },
+};
+
 function ToolCard({
   to,
   icon,
   title,
   description,
-  color,
+  tone,
   badge = 0,
 }: {
   to: string;
   icon: React.ReactNode;
   title: string;
   description: string;
-  color: "orange" | "green";
+  tone: keyof typeof TONES;
   badge?: number;
 }) {
-  const hover =
-    color === "orange"
-      ? "hover:border-orange-300 hover:shadow-md"
-      : "hover:border-green-300 hover:shadow-md";
+  const { tint, hover } = TONES[tone];
 
   return (
     <Link
       to={to}
-      className={`relative flex items-start gap-4 rounded-2xl border border-gray-200 bg-white p-5 transition ${hover} group`}
+      className={`relative flex items-start gap-4 rounded-2xl border border-gray-200 bg-white p-5 transition hover:shadow-md ${hover} group`}
     >
-      <div className="mt-0.5 shrink-0 rounded-xl bg-gray-50 p-2.5">{icon}</div>
+      <div className={`mt-0.5 shrink-0 rounded-xl p-2.5 ${tint}`}>{icon}</div>
       <div className="flex-1 min-w-0">
         <p className="font-semibold text-gray-900 group-hover:text-gray-700">{title}</p>
         <p className="mt-0.5 text-xs text-gray-400">{description}</p>

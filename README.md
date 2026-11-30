@@ -23,14 +23,15 @@ A solução foi estruturada em frontend e backend independentes, com autenticaç
 - Tailwind CSS
 - React Router
 - Axios com refresh automático de token e retry em falhas de rede
+- Tema claro e escuro, com interruptor no canto superior direito
 - Autenticação por email/senha; login social (Google/Apple) iniciado, com o callback ainda pendente
 - Publicado na Vercel
 
 ### Backend
 - Python + FastAPI
 - Supabase Auth + Supabase DB + Supabase Storage (imagens)
-- 63 endpoints em 10 routers organizados por domínio
-- Gestão de perfis, vínculos, dietas, presets, adesão, receitas, mensagens, lembretes e notificações
+- 81 endpoints em 13 routers organizados por domínio
+- Gestão de perfis, vínculos, dietas, presets, adesão, receitas, diário de refeições, consultas, mensagens, lembretes e notificações
 - Testes automatizados com pytest
 - Publicado no Render
 
@@ -76,6 +77,20 @@ A solução foi estruturada em frontend e backend independentes, com autenticaç
 - exportar receita em PDF
 - compartilhar receita no chat
 
+### Diário de refeições
+- o paciente envia fotos das refeições, informando o tipo (café da manhã, almoço, lanche, jantar, ceia...), data e hora, e opcionalmente calorias, peso e observações
+- o nutricionista avalia cada foto com ✓ aprovada, ⚠ atenção ou ✗ reprovada
+- conversa em cada foto: o nutricionista orienta ou parabeniza, o paciente responde
+- histórico por dia, semana e mês, com resumo de progresso (% de aprovação e gráfico)
+
+### Consultas
+- o nutricionista define a própria agenda: dias e horários de atendimento, duração padrão das consultas, endereço do consultório e link da chamada (padrão: segunda a sexta, 09:00–18:00)
+- o paciente solicita consultas escolhendo um horário livre num calendário; duração, endereço e link são sempre os do nutricionista
+- o nutricionista também marca consultas, presenciais ou online, podendo ajustar duração e local
+- a outra parte confirma ou recusa; qualquer um pode remarcar ou cancelar
+- o nutricionista marca a consulta como realizada
+- painel de próximas consultas no Dashboard dos dois perfis
+
 ### Mensagens e comunicação
 - chat entre nutricionista e paciente
 - envio de imagens no chat
@@ -87,7 +102,7 @@ A solução foi estruturada em frontend e backend independentes, com autenticaç
 ### Lembretes e notificações
 - lembretes de refeição, água, medicação ou personalizados, criados pelo paciente ou pelo nutricionista
 - recorrência por horários fixos ou por intervalo, com escolha dos dias da semana
-- caixa de entrada de notificações (lembretes, convites, plano ativado, conversas com mensagens não lidas)
+- caixa de entrada de notificações (lembretes, convites, plano ativado, conversas com mensagens não lidas, fotos de refeição e consultas)
 - preferências de notificação com horário de silêncio
 
 ## Estrutura do repositório

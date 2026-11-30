@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form";
 import { Navigate, useNavigate } from "react-router-dom";
 
 import { getApiErrorMessage } from "../lib/api";
+import ThemeToggle from "../components/ThemeToggle";
 import { useProfile } from "../profile/useProfile";
 import {
   clearProfileSetupPrefill,
@@ -86,7 +87,8 @@ export default function ProfileSetup() {
   }
 
   return (
-    <main className="min-h-screen bg-gray-100 px-6 py-10">
+    <main className="relative min-h-screen bg-gray-100 px-6 py-10">
+      <ThemeToggle className="absolute right-6 top-6" />
       <div className="mx-auto max-w-2xl rounded-2xl bg-white p-8 shadow-sm">
         <h1 className="text-2xl font-bold text-gray-900">
           Complete seu perfil

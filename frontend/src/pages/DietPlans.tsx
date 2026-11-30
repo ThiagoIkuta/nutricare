@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import AppHeader from "../components/AppHeader";
 import { Link } from "react-router-dom";
 import { ClipboardList, Plus, Calendar, Utensils } from "lucide-react";
 
@@ -98,7 +99,7 @@ export default function DietPlans() {
   return (
     <main className="min-h-screen bg-gray-50">
       {/* Header */}
-      <header className="bg-white border-b border-gray-200 px-6 py-4">
+      <AppHeader>
         <div className="mx-auto max-w-4xl flex items-center justify-between">
           <div>
             <BackLink to="/app" label="Dashboard" />
@@ -116,7 +117,7 @@ export default function DietPlans() {
             </Link>
           )}
         </div>
-      </header>
+      </AppHeader>
 
       <div className="mx-auto max-w-4xl px-6 py-8 space-y-5">
         <div className="flex rounded-xl bg-white shadow-sm overflow-hidden border border-gray-200 w-fit">

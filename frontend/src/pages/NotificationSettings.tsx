@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import AppHeader from "../components/AppHeader";
 
 import { api, getApiErrorMessage } from "../lib/api";
 import ToggleSwitch from "../components/ToggleSwitch";
@@ -58,12 +59,12 @@ export default function NotificationSettings() {
 
   return (
     <main className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b border-gray-200 px-6 py-4">
+      <AppHeader>
         <div className="mx-auto max-w-2xl flex items-center gap-3">
           <BackLink to="/app/notificacoes" />
           <h1 className="text-lg font-bold text-gray-900">Preferências de Notificação</h1>
         </div>
-      </header>
+      </AppHeader>
 
       <div className="mx-auto max-w-2xl px-6 py-8 space-y-6">
         <div className="rounded-2xl bg-white shadow-sm p-6 space-y-4">

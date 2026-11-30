@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
+import AppHeader from "../components/AppHeader";
 import { Link } from "react-router-dom";
-import { AlertCircle, MessageSquare, Plus, Users, X } from "lucide-react";
+import { AlertCircle, Camera, MessageSquare, Plus, Users, X } from "lucide-react";
 
 import { api, getApiErrorMessage } from "../lib/api";
 import BackLink from "../components/BackLink";
@@ -97,7 +98,7 @@ export default function Patients() {
     <main className="min-h-screen bg-gray-50">
 
       {/* Header */}
-      <header className="bg-white border-b border-gray-200 px-6 py-4">
+      <AppHeader>
         <div className="mx-auto max-w-3xl flex items-center justify-between">
           <div>
             <BackLink to="/app" label="Dashboard" />
@@ -113,7 +114,7 @@ export default function Patients() {
             </button>
           )}
         </div>
-      </header>
+      </AppHeader>
 
       <div className="mx-auto max-w-3xl px-6 py-8 space-y-5">
 
@@ -282,6 +283,13 @@ function PatientOverviewCard({ patient }: { patient: PatientOverview }) {
             {patient.adherence_pct}% adesão (7 dias)
           </span>
         )}
+        <Link
+          to={`/app/refeicoes?paciente=${patient.patient_id}`}
+          title="Diário de refeições"
+          className="flex items-center gap-1 rounded-xl border border-gray-200 px-3 py-1.5 text-xs text-gray-600 hover:border-orange-400 hover:text-orange-500 transition"
+        >
+          <Camera className="h-3.5 w-3.5" /> Refeições
+        </Link>
         <Link
           to="/app/dietas/nova"
           className="rounded-xl border border-gray-200 px-3 py-1.5 text-xs text-gray-600 hover:border-orange-400 hover:text-orange-500 transition"

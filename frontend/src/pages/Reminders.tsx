@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import AppHeader from "../components/AppHeader";
 import { Pencil, Trash2 } from "lucide-react";
 
 import { api, getApiErrorMessage } from "../lib/api";
@@ -118,12 +119,12 @@ export default function Reminders() {
 
   return (
     <main className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b border-gray-200 px-6 py-4">
+      <AppHeader>
         <div className="mx-auto max-w-3xl flex items-center gap-3">
           <BackLink to="/app" />
           <h1 className="text-lg font-bold text-gray-900">Lembretes</h1>
         </div>
-      </header>
+      </AppHeader>
 
       <div className="mx-auto max-w-3xl px-6 py-8 space-y-6">
         {error && <p className="text-xs text-red-500">{error}</p>}

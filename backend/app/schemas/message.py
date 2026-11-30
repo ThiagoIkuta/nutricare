@@ -19,3 +19,4 @@ class MessageResponse(BaseModel):
     read_at: str | None = None
     is_deleted: bool
     sender_username: str | None = None
+    sender_avatar_url: str | None = None

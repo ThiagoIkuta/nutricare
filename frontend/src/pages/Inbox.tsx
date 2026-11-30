@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
+import AppHeader from "../components/AppHeader";
 import { Link, useNavigate } from "react-router-dom";
-import { Bell, Calendar, CheckCheck, MessageSquare, Settings2, UserPlus, Utensils } from "lucide-react";
+import { Bell, Calendar, Camera, CheckCheck, MessageSquare, Settings2, UserPlus, Utensils } from "lucide-react";
 
 import { api } from "../lib/api";
 import BackLink from "../components/BackLink";
@@ -11,6 +12,8 @@ const ICONS: Record<NotificationType, React.ReactNode> = {
   invite: <UserPlus className="h-5 w-5 text-blue-500" />,
   diet_plan_assigned: <Utensils className="h-5 w-5 text-green-500" />,
   chat_summary: <MessageSquare className="h-5 w-5 text-purple-500" />,
+  meal_log: <Camera className="h-5 w-5 text-orange-500" />,
+  appointment: <Calendar className="h-5 w-5 text-blue-500" />,
 };
 
 function destinationFor(item: NotificationItem): string | null {
@@ -23,6 +26,10 @@ function destinationFor(item: NotificationItem): string | null {
       return "/app/minha-dieta";
     case "reminder":
       return "/app/lembretes";
+    case "meal_log":
+      return item.reference_id ? `/app/refeicoes?log=${item.reference_id}` : "/app/refeicoes";
+    case "appointment":
+      return "/app/consultas";
     default:
       return null;
   }
@@ -66,7 +73,7 @@ export default function Inbox() {
 
   return (
     <main className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b border-gray-200 px-6 py-4">
+      <AppHeader>
         <div className="mx-auto max-w-3xl flex items-center justify-between">
           <div className="flex items-center gap-3">
             <BackLink to="/app" />
@@ -90,7 +97,7 @@ export default function Inbox() {
             </Link>
           </div>
         </div>
-      </header>
+      </AppHeader>
 
       <div className="mx-auto max-w-3xl px-6 py-8 space-y-3">
         {loading && <p className="text-sm text-gray-400">Carregando...</p>}

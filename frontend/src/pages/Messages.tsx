@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
+import AppHeader from "../components/AppHeader";
 import { ChefHat, Image as ImageIcon, Send, MessageSquare } from "lucide-react";
 
 import { api, getApiErrorMessage } from "../lib/api";
 import { useAuth } from "../auth/useAuth";
 import BackLink from "../components/BackLink";
 import RecipeChatBox from "../components/RecipeChatBox";
+import UserAvatar from "../components/UserAvatar";
 import RecipeModal from "../components/RecipeModal";
 import RecipePickerModal from "../components/RecipePickerModal";
 import type { Recipe, RecipeContent } from "../recipes/types";
@@ -15,6 +17,7 @@ type ChatLink = {
   patient_id: string;
   status: string;
   other_username: string | null;
+  other_avatar_url: string | null;
   other_id: string;
 };
 
@@ -32,6 +35,7 @@ type Message = {
   read_at: string | null;
   is_deleted: boolean;
   sender_username: string | null;
+  sender_avatar_url: string | null;
 };
 
 const MAX_ATTACHMENT_SIZE = 5 * 1024 * 1024;
@@ -250,14 +254,14 @@ export default function Messages() {
 
   return (
     <main className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b border-gray-200 px-6 py-4">
+      <AppHeader>
         <div className="mx-auto max-w-5xl flex items-center">
           <div>
             <BackLink to="/app" label="Dashboard" />
             <h1 className="mt-0.5 text-xl font-bold text-gray-900">Mensagens</h1>
           </div>
         </div>
-      </header>
+      </AppHeader>
 
       <div className="mx-auto max-w-5xl px-6 py-6">
         <div className="flex gap-4 h-[calc(100vh-180px)]">
@@ -289,20 +293,29 @@ export default function Messages() {
                     : "bg-white shadow-sm hover:border-orange-200 border border-gray-100"
                 }`}
               >
-                <p
-                  className={`text-sm font-semibold truncate ${
-                    selectedId === link.id ? "text-white" : "text-gray-800"
-                  }`}
-                >
-                  {link.other_username ?? "Usuário"}
-                </p>
-                <p
-                  className={`text-xs mt-0.5 ${
-                    selectedId === link.id ? "text-orange-100" : "text-gray-400"
-                  }`}
-                >
-                  {link.nutritionist_id === myId ? "Paciente" : "Nutricionista"}
-                </p>
+                <div className="flex items-center gap-3">
+                  <UserAvatar
+                    name={link.other_username}
+                    src={link.other_avatar_url}
+                    variant={selectedId === link.id ? "onAccent" : "default"}
+                  />
+                  <div className="min-w-0">
+                    <p
+                      className={`text-sm font-semibold truncate ${
+                        selectedId === link.id ? "text-white" : "text-gray-800"
+                      }`}
+                    >
+                      {link.other_username ?? "Usuário"}
+                    </p>
+                    <p
+                      className={`text-xs mt-0.5 ${
+                        selectedId === link.id ? "text-orange-100" : "text-gray-400"
+                      }`}
+                    >
+                      {link.nutritionist_id === myId ? "Paciente" : "Nutricionista"}
+                    </p>
+                  </div>
+                </div>
               </button>
             ))}
           </aside>
@@ -322,9 +335,7 @@ export default function Messages() {
               <>
                 {/* Chat header */}
                 <div className="px-5 py-3 border-b border-gray-100 flex items-center gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-orange-100 text-xs font-bold text-orange-500">
-                    {(selectedLink?.other_username ?? "?")[0].toUpperCase()}
-                  </div>
+                  <UserAvatar name={selectedLink?.other_username} src={selectedLink?.other_avatar_url} />
                   <div>
                     <p className="text-sm font-semibold text-gray-800">
                       {selectedLink?.other_username ?? "Usuário"}
@@ -347,13 +358,22 @@ export default function Messages() {
                     </p>
                   )}
 
-                  {messages.map((msg) => {
+                  {messages.map((msg, idx) => {
                     const isMe = msg.sender_id === myId;
+                    // Foto só na última mensagem de cada sequência da outra pessoa;
+                    // as anteriores ganham um espaço do mesmo tamanho para alinhar.
+                    const lastOfGroup = messages[idx + 1]?.sender_id !== msg.sender_id;
                     return (
                       <div
                         key={msg.id}
-                        className={`flex ${isMe ? "justify-end" : "justify-start"}`}
+                        className={`flex items-end gap-2 ${isMe ? "justify-end" : "justify-start"}`}
                       >
+                        {!isMe &&
+                          (lastOfGroup ? (
+                            <UserAvatar name={msg.sender_username} src={msg.sender_avatar_url} size="sm" />
+                          ) : (
+                            <span className="w-7 shrink-0" />
+                          ))}
                         <div
                           className={`max-w-[70%] rounded-2xl px-4 py-2.5 ${
                             isMe

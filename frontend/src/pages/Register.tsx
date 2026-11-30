@@ -7,6 +7,7 @@ import { useAuth } from "../auth/useAuth";
 import type { AuthSession, SignupResponse } from "../auth/types";
 import { api, getApiErrorMessage } from "../lib/api";
 import logo from "../assets/logo.png";
+import AuthAside from "../components/AuthAside";
 import Navbar from "../components/Navbar";
 
 type FormData = {
@@ -107,10 +108,10 @@ export default function Register() {
       <div className="flex min-h-[calc(100vh-4rem)]">
 
       {/* Lado esquerdo */}
-      <div className="w-[35%] bg-orange-500 hidden lg:block" />
+      <AuthAside title="Comece a cuidar da alimentação de outro jeito" subtitle="Crie sua conta grátis como nutricionista ou paciente." />
 
       {/* Lado direito */}
-      <div className="flex w-full lg:w-[65%] items-center justify-center px-6">
+      <div className="flex w-full lg:w-[60%] items-center justify-center px-6">
 
         <div className="w-full max-w-md">
 
@@ -157,7 +158,7 @@ export default function Register() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full h-11 bg-yellow-400 rounded-xl font-semibold hover:bg-yellow-500 transition disabled:opacity-60 disabled:cursor-not-allowed"
+              className="w-full h-11 bg-orange-500 rounded-xl font-semibold text-white hover:bg-orange-600 transition disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {isSubmitting ? "Criando conta..." : "Criar conta"}
             </button>

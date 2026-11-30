@@ -6,3 +6,4 @@ supabase
 pytest
 email-validator
 python-multipart
+tzdata

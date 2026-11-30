@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import AppHeader from "../components/AppHeader";
 import { Link, useNavigate } from "react-router-dom";
 
 import { api, getApiErrorMessage } from "../lib/api";
@@ -174,14 +175,14 @@ export default function ProfileEdit() {
 
   return (
     <main className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b border-gray-200 px-6 py-4">
+      <AppHeader>
         <div className="mx-auto max-w-xl flex items-center justify-between">
           <div>
             <BackLink to="/app" label="Dashboard" />
             <h1 className="mt-0.5 text-xl font-bold text-gray-900">Editar Perfil</h1>
           </div>
         </div>
-      </header>
+      </AppHeader>
 
       <div className="mx-auto max-w-xl px-6 py-8">
         <form onSubmit={handleSubmit} className="space-y-5">
@@ -383,7 +384,7 @@ export default function ProfileEdit() {
             <button
               type="submit"
               disabled={saving}
-              className="h-11 px-6 rounded-xl bg-yellow-400 font-semibold text-gray-900 hover:bg-yellow-500 disabled:opacity-60 transition"
+              className="h-11 px-6 rounded-xl bg-orange-500 font-semibold text-white hover:bg-orange-600 disabled:opacity-60 transition"
             >
               {saving ? "Salvando..." : "Salvar alterações"}
             </button>

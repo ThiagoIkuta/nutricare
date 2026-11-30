@@ -7,6 +7,13 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>NutriCare</title>
+    <script>
+      // Aplica o tema salvo antes do React carregar, para não piscar em branco.
+      // Mesma chave de src/theme/theme.ts.
+      try {
+        if (localStorage.getItem("nutricare.theme") === "dark") document.documentElement.classList.add("dark");
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

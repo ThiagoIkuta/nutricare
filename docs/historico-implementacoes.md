@@ -399,7 +399,76 @@ Pacientes e nutricionistas passam a ter um livro de receitas próprio, com recei
 
 ---
 
+## SPRINT 11 (30/11/2026) — Diário de refeições com fotos e consultas
+
+### Banco (`backend/sql/0004_meal_logs_appointments.sql` + bucket `meal-photos`)
+
+- `meal_logs` (paciente, tipo de refeição, data/hora, caminho da foto, kcal, peso, observações, avaliação `approved`/`warning`/`rejected`) e `meal_log_comments` (conversa por foto, apagada junto com o registro).
+- `appointments` (vínculo, nutricionista, paciente, quem propôs, início, duração, presencial/online, local ou link, observações, status `pending`/`confirmed`/`declined`/`cancelled`/`completed`).
+- RLS ligado nas três tabelas desde o início; bucket privado `meal-photos` criado por `backend/scripts/create_meal_photos_bucket.py`.
+
+### Backend
+
+- `services/meal_log_service.py` + rotas `/meal-logs`: paciente envia a foto (mesma validação de imagem do chat), edita e exclui (a foto sai do Storage); nutricionista com vínculo ativo lista por período, avalia (✓ / ⚠ / ✗ ou remove) e comenta; o paciente responde. Cada foto nova, avaliação e comentário notifica a outra parte.
+- `services/appointment_service.py` + rotas `/appointments`: qualquer lado do vínculo propõe; só o outro confirma ou recusa; remarcar volta a "aguardando confirmação"; qualquer um cancela; só o nutricionista conclui, depois do horário. Regras na função pura `next_status`; o `UPDATE` filtra pelo status lido (respostas simultâneas → 409). Notificações com o horário em Brasília.
+- Módulos compartilhados: `link_utils.py` (vínculo ativo, perfis) e `validation.py` (instantes ISO com fuso, números opcionais, textos); `NotificationService.notify_safe` para notificar sem nunca derrubar a ação principal.
+- 20 testes pytest novos (transições de status e validações) e `tests/conftest.py`, que deixa a suíte rodar sem `.env`.
+- Testado ponta a ponta com duas contas de teste: 57 verificações, sem sobras no banco nem no Storage.
+
+### Frontend
+
+- `MealLogs` (`/app/refeicoes`): envio da foto (`MealLogForm`, tipo de refeição sugerido pelo horário), navegação por dia/semana/mês, fotos agrupadas por dia, detalhe com avaliação e conversa (`MealLogDetailModal`) e resumo de progresso com gráfico de barras empilhadas (`MealLogSummary`). O nutricionista escolhe o paciente ou chega pelo botão **Refeições** em `/app/pacientes`.
+- `Appointments` (`/app/consultas`): seções "Aguardando sua resposta", "Próximas" e "Histórico", com confirmar, recusar, remarcar, cancelar e marcar como realizada; formulário único (`AppointmentForm`) para propor e remarcar.
+- Dashboard: painel **Próximas consultas** (`UpcomingAppointments`) e cards "Diário de refeições" e "Consultas" para os dois papéis. Caixa de notificações com ícone e destino para os tipos `meal_log` e `appointment`.
+
+---
+
+## SPRINT 12 (30/11/2026) — Agenda do nutricionista e calendário de agendamento
+
+Ajuste pedido depois da primeira versão das consultas: o paciente escolhia data, duração e local livremente.
+
+### Banco (`backend/sql/0005_nutritionist_availability.sql`)
+
+- `nutritionist_availability`: dias de atendimento, início e término, duração padrão, endereço do consultório, link da chamada e fuso. Sem linha, vale o padrão do código: **segunda a sexta, 09:00–18:00, 50 min**.
+
+### Backend
+
+- `services/availability_service.py` + rotas `/availability`: `GET/PUT /availability/me` (só nutricionista) e `GET /availability/slots`, que devolve os horários livres por dia para o calendário do paciente. A função pura `compute_slots` divide a janela em blocos da duração padrão, no fuso do nutricionista, e descarta horários passados ou sobrepostos a consultas abertas.
+- Regras novas nas consultas:
+  - o paciente só agenda em horário livre da disponibilidade e não define duração, endereço nem link (403 se tentar); esses valores vêm das configurações do nutricionista;
+  - o nutricionista pode marcar fora da grade e ajustar duração e local daquela consulta;
+  - nenhuma consulta pode se sobrepor a outra aberta do mesmo nutricionista.
+- `tzdata` no `requirements.txt`: o Python no Windows não traz a base de fusos usada pelo `zoneinfo`.
+- 16 testes pytest novos (`tests/test_availability_rules.py`) e 33 verificações ponta a ponta com as duas contas de teste.
+
+### Frontend
+
+- `AvailabilitySettingsModal` e o quadro **Sua disponibilidade** em `/app/consultas` para o nutricionista.
+- `AvailabilityCalendar`: calendário mensal com os dias disponíveis destacados e os horários livres do dia escolhido.
+- `AppointmentForm` reescrito com dois fluxos: paciente (nutricionista, modalidade, calendário, observações) e nutricionista (paciente, data e hora, duração e local pré-preenchidos com a disponibilidade).
+
+---
+
+## SPRINT 13 (30/11/2026) — Tema escuro
+
+- Interruptor claro/escuro (`ThemeToggle`, ícones de sol e lua) no canto superior direito da barra superior. As 22 páginas autenticadas passaram a usar `AppHeader`, que envolve a barra de cada página sem mudar o conteúdo dela; a `Navbar` pública e a tela de configuração inicial do perfil também ganharam o interruptor.
+- `theme/theme.ts`: classe `dark` no `<html>` + `localStorage` (padrão: tema claro), com um script no `index.html` que aplica o tema salvo antes do React carregar.
+- Botões de ação principal trocados do amarelo para o laranja da marca (os amarelos de aviso continuam).
+- Fotos de perfil no chat: a lista de conversas e o cabeçalho mostram a foto da outra pessoa, e cada sequência de mensagens dela termina com a foto ao lado (`UserAvatar`, com as iniciais quando não há foto). O backend passou a devolver `other_avatar_url` em `/messages/links` e `sender_avatar_url` nas mensagens.
+- Barra superior das telas logadas (`AppHeader`) com a mesma altura da barra pública (64 px) e o interruptor de tema na mesma posição dela; lua do interruptor no verde-água da logo (`#6FE3C4`); ícones das funcionalidades da página principal e das ferramentas do Dashboard (nutricionista e paciente) em cores diferentes, com a mesma cor para a mesma funcionalidade nas duas telas (laranja, índigo, verde-água, rosa, âmbar, azul, violeta e verde). Página principal redesenhada: topo claro com brilho laranja suave, texto à esquerda e prévia ilustrativa do app à direita, seis funcionalidades reais em cards e planos com o destaque em contorno laranja. Login e cadastro ganharam o painel lateral `AuthAside` (logo, frase e benefícios) no lugar da faixa laranja vazia, e o login passou a usar o mesmo fundo do cadastro. Tudo conferido com capturas nos dois temas.
+- `theme/dark.css`: em vez de adicionar variantes `dark:` em ~110 classes espalhadas por 29 páginas, remapeia essas classes no tema escuro — neutros para tons escuros, fundos claros de destaque para versões translúcidas — mantendo o laranja da marca e os botões de cor forte. Só vale na tela; PDFs continuam claros.
+
+---
+
 ## BUGS CORRIGIDOS
+
+### 500 intermitente com várias chamadas ao mesmo tempo
+
+**Sintoma:** o Dashboard às vezes mostrava "Não foi possível carregar seu perfil" logo após o login; em produção já tinha aparecido como falso erro de CORS e como 500 no checklist.
+
+**Causa:** o `supabase-py` usa HTTP/2 numa única conexão compartilhada, e as threads do FastAPI disputando essa conexão geravam `httpx.ReadError` (até 5 de 6 chamadas simultâneas falhavam).
+
+**Correção:** cliente HTTP próprio em HTTP/1.1 com pool de conexões em `core/supabase.py`; 60 de 60 chamadas simultâneas sem erro.
 
 ### JSX parse error no `Patients.tsx`
 
@@ -458,7 +527,7 @@ Pacientes e nutricionistas passam a ter um livro de receitas próprio, com recei
 | Área | Início | Estado atual |
 |---|---|---|
 | **Autenticação** | Login/registro simples, sem renovação | JWT refresh automático com singleton promise, token aplicado sem corrida, retry de falha de rede |
-| **Rotas** | ~5 rotas básicas | 28 rotas (24 protegidas via `RequireAuth`) |
+| **Rotas** | ~5 rotas básicas | 30 rotas (26 protegidas via `RequireAuth`) |
 | **Dashboard** | Cards estáticos por role | Badges de mensagens e notificações, banner de convites, avatar, cards de lembretes e receitas, tela de erro própria |
 | **Dieta do paciente** | Visualização estática | Checklist salvo no servidor por data real, gráfico de adesão, histórico de peso, receitas sugeridas, PDF |
 | **Editor de plano** | Apenas visualização | Editor inline por dia + aplicar para todos os dias + criação a partir de presets |
@@ -466,12 +535,14 @@ Pacientes e nutricionistas passam a ter um livro de receitas próprio, com recei
 | **Busca de alimentos** | Campo de texto livre | Autocomplete TACO com 80+ alimentos brasileiros |
 | **Mensagens** | Chat básico sem estado de leitura | Mark-as-read, badges, polling, notificações nativas, envio de imagens e de receitas com "Aceitar e salvar" |
 | **Receitas** | Nenhuma | Livro de receitas com 24 receitas de sistema + receitas públicas/privadas dos usuários, salvar, PDF e recomendação por refeição |
+| **Diário de refeições** | Nenhum | Fotos das refeições avaliadas pelo nutricionista (✓ / ⚠ / ✗), conversa por foto e progresso por dia, semana e mês |
+| **Consultas** | Nenhuma | Agenda configurável do nutricionista, calendário de horários livres para o paciente, confirmação, remarcação, cancelamento e painel no Dashboard |
 | **Notificações e lembretes** | Nenhum | Caixa de entrada, preferências com horário de silêncio, lembretes recorrentes |
 | **Perfil** | Setup obrigatório apenas | Edição completa com upload de foto e dados de saúde por role |
 | **Convites** | Vínculo direto e imediato | Convite com aceitar/recusar e notificação para os dois lados |
 | **Acompanhamento do nutricionista** | Nenhum | Visão agregada com adesão de 7 dias e não lidas, ordenada por prioridade |
-| **Backend** | ~8 endpoints básicos | 63 endpoints em 10 routers |
-| **Testes** | Nenhum | 20 testes pytest (recorrência, presets e receitas) |
+| **Backend** | ~8 endpoints básicos | 81 endpoints em 13 routers |
+| **Testes** | Nenhum | 56 testes pytest (recorrência, presets, receitas, consultas, disponibilidade e validações) + testes ponta a ponta das features novas |
 | **Deploy** | Apenas local | Backend no Render, frontend na Vercel |
 
 ---
@@ -501,6 +572,8 @@ frontend/src/
 │   ├── RecipeBook.tsx           # Livro de receitas
 │   ├── RecipeCreate.tsx / RecipeEdit.tsx / RecipeDetail.tsx
 │   ├── RecipePrint.tsx          # Receita para impressão / PDF
+│   ├── MealLogs.tsx             # Diário de refeições com fotos
+│   ├── Appointments.tsx         # Consultas
 │   ├── Inbox.tsx                # Caixa de entrada de notificações
 │   ├── NotificationSettings.tsx # Preferências de notificação
 │   ├── Reminders.tsx            # Lembretes
@@ -514,13 +587,16 @@ frontend/src/
 │   ├── RecipeView.tsx / RecipeForm.tsx / RecipeModal.tsx
 │   ├── RecipeChatBox.tsx        # Box da receita no chat
 │   ├── RecipePickerModal.tsx / ShareRecipeModal.tsx
+│   ├── MealLogForm.tsx / MealLogDetailModal.tsx / MealLogSummary.tsx
+│   ├── AppointmentForm.tsx / UpcomingAppointments.tsx
+│   ├── AvailabilityCalendar.tsx / AvailabilitySettingsModal.tsx
 │   └── ReminderForm.tsx         # Formulário de lembrete
 ├── hooks/
 │   ├── useUnreadMessages.ts     # Polling 30s de mensagens não lidas
 │   └── useNotifications.ts      # Polling 30s de notificações não lidas
 ├── data/
 │   └── taco_foods.ts            # Base TACO local (~80 alimentos)
-├── diet/ / recipes/ / notifications/ / reminders/   # Tipos e utilitários por domínio
+├── diet/ / recipes/ / meal-logs/ / appointments/ / notifications/ / reminders/   # Tipos e utilitários por domínio
 ├── config/env.ts                # VITE_API_URL
 ├── lib/
 │   ├── api.ts                   # Axios + retry de rede + refresh JWT singleton
@@ -531,25 +607,31 @@ frontend/src/
 
 backend/
 ├── app/
-│   ├── main.py                  # FastAPI app, CORS, 10 routers
+│   ├── main.py                  # FastAPI app, CORS, 13 routers
 │   ├── core/                    # config.py, supabase.py
 │   ├── api/
 │   │   ├── deps.py              # get_current_user
 │   │   └── routes/              # auth, profile, care_link, diet, diet_preset,
-│   │                            # message, recipe, reminder, notification, health
+│   │                            # message, recipe, reminder, notification, meal_log,
+│   │                            # appointment, availability, health
 │   ├── services/
 │   │   ├── profile_service.py       # Perfil, peso, avatar
 │   │   ├── care_link_service.py     # Vínculos, convites, overview
 │   │   ├── diet_service.py          # Planos, refeições, adesão
 │   │   ├── preset_service.py        # Presets
 │   │   ├── recipe_service.py        # Livro de receitas, cópia aceita no chat
+│   │   ├── meal_log_service.py      # Diário de refeições: fotos, avaliação, conversa
+│   │   ├── appointment_service.py   # Consultas e regras de status
+│   │   ├── availability_service.py  # Agenda do nutricionista e horários livres
+│   │   ├── link_utils.py / validation.py   # Vínculo ativo, perfis, validações
 │   │   ├── message_service.py       # Chat, anexos, receitas, não lidas
 │   │   ├── reminder_service.py      # Lembretes
 │   │   ├── notification_service.py  # Feed, lazy tick, preferências
 │   │   ├── recurrence.py            # Próximo disparo de lembrete
 │   │   └── image_utils.py           # Validação de imagem
 │   └── schemas/                 # auth, profile, care_link, diet, preset,
-│                                # message, recipe, reminder, notification
+│                                # message, recipe, reminder, notification, meal_log, appointment,
+│                                # availability
 ├── sql/                         # Scripts SQL aplicados manualmente
 ├── scripts/                     # Criação de buckets do Storage
 └── tests/                       # pytest

@@ -1,11 +1,14 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.routes.appointment import router as appointment_router
 from app.api.routes.auth import router as auth_router
+from app.api.routes.availability import router as availability_router
 from app.api.routes.care_link import router as care_link_router
 from app.api.routes.diet import router as diet_router
 from app.api.routes.diet_preset import router as diet_preset_router
 from app.api.routes.health import router as health_router
+from app.api.routes.meal_log import router as meal_log_router
 from app.api.routes.message import router as message_router
 from app.api.routes.notification import router as notification_router
 from app.api.routes.profile import router as profile_router
@@ -37,6 +40,9 @@ app.include_router(message_router, prefix=settings.API_V1_PREFIX)
 app.include_router(recipe_router, prefix=settings.API_V1_PREFIX)
 app.include_router(reminder_router, prefix=settings.API_V1_PREFIX)
 app.include_router(notification_router, prefix=settings.API_V1_PREFIX)
+app.include_router(meal_log_router, prefix=settings.API_V1_PREFIX)
+app.include_router(appointment_router, prefix=settings.API_V1_PREFIX)
+app.include_router(availability_router, prefix=settings.API_V1_PREFIX)
 
 
 @app.get("/")

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import AppHeader from "../components/AppHeader";
 import { useNavigate } from "react-router-dom";
 
 import { api, getApiErrorMessage } from "../lib/api";
@@ -26,12 +27,12 @@ export default function RecipeCreate() {
 
   return (
     <main className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b border-gray-200 px-6 py-4">
+      <AppHeader>
         <div className="mx-auto max-w-3xl">
           <BackLink to="/app/receitas" label="Livro de Receitas" />
           <h1 className="mt-0.5 text-xl font-bold text-gray-900">Nova receita</h1>
         </div>
-      </header>
+      </AppHeader>
       <div className="mx-auto max-w-3xl px-6 py-8">
         <RecipeForm
           submitLabel="Criar receita"

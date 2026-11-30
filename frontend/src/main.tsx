@@ -4,6 +4,7 @@ import App from "./App";
 import { AuthProvider } from "./auth/AuthProvider";
 import { ProfileProvider } from "./profile/ProfileProvider";
 import "./index.css";
+import "./theme/dark.css";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

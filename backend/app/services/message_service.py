@@ -53,15 +53,15 @@ class MessageService:
         """Add sender_username, turn stored attachment paths into signed URLs, and
         flag which shared recipes the current user already accepted into their book."""
         sender_ids = list({m["sender_id"] for m in messages})
-        name_map: dict[str, str | None] = {}
+        sender_map: dict[str, dict] = {}
         if sender_ids:
             profiles_resp = (
                 supabase_admin.table("profiles")
-                .select("id, username")
+                .select("id, username, avatar_url")
                 .in_("id", sender_ids)
                 .execute()
             )
-            name_map = {p["id"]: p["username"] for p in (profiles_resp.data or [])}
+            sender_map = {p["id"]: p for p in (profiles_resp.data or [])}
 
         # `attachment_url` stores the private Storage *path*, not a public URL —
         # resolve it to a short-lived signed URL fresh on every read.
@@ -90,7 +90,8 @@ class MessageService:
         return [
             {
                 **m,
-                "sender_username": name_map.get(m["sender_id"]),
+                "sender_username": sender_map.get(m["sender_id"], {}).get("username"),
+                "sender_avatar_url": sender_map.get(m["sender_id"], {}).get("avatar_url"),
                 "attachment_url": signed_url_map.get(m["attachment_url"])
                 if m.get("attachment_url")
                 else None,
@@ -122,23 +123,23 @@ class MessageService:
 
         links = (nutri_resp.data or []) + (patient_resp.data or [])
 
-        # Enrich with the other party's username
+        # Enrich with the other party's username and profile photo
         enriched = []
         for link in links:
             is_nutri = link["nutritionist_id"] == user_id
             other_id = link["patient_id"] if is_nutri else link["nutritionist_id"]
             other_resp = (
                 supabase_admin.table("profiles")
-                .select("username")
+                .select("username, avatar_url")
                 .eq("id", other_id)
                 .limit(1)
                 .execute()
             )
-            other_rows = other_resp.data or []
-            other_username = other_rows[0]["username"] if other_rows else None
+            other = (other_resp.data or [{}])[0]
             enriched.append({
                 **link,
-                "other_username": other_username,
+                "other_username": other.get("username"),
+                "other_avatar_url": other.get("avatar_url"),
                 "other_id": other_id,
             })
 

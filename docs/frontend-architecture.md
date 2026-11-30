@@ -2,7 +2,7 @@
 
 ## Visão geral
 
-O frontend é uma aplicação React com Vite, integrada de ponta a ponta com o backend. A estrutura separa autenticação, perfil, domínios (dieta, receitas, notificações, lembretes), páginas e componentes reutilizáveis, e cobre **28 rotas** (4 públicas e 24 protegidas): landing, autenticação, dashboard por papel, gestão de pacientes, planos alimentares e presets, dieta do paciente, livro de receitas, lista de compras, mensagens, notificações, lembretes e perfil.
+O frontend é uma aplicação React com Vite, integrada de ponta a ponta com o backend. A estrutura separa autenticação, perfil, domínios (dieta, receitas, diário de refeições, consultas, notificações, lembretes), páginas e componentes reutilizáveis, e cobre **30 rotas** (4 públicas e 26 protegidas): landing, autenticação, dashboard por papel, gestão de pacientes, planos alimentares e presets, dieta do paciente, livro de receitas, diário de refeições com fotos, consultas, lista de compras, mensagens, notificações, lembretes e perfil.
 
 A navegação é feita com React Router e os formulários com React Hook Form. O estado de sessão e de perfil é compartilhado via Context (`auth/`, `profile/`).
 
@@ -30,7 +30,7 @@ src/
 ├─ config/
 │  └─ env.ts                     # VITE_API_URL (fallback http://127.0.0.1:8000/api/v1)
 ├─ routes/
-│  └─ index.tsx                  # todas as 28 rotas da aplicação
+│  └─ index.tsx                  # todas as 30 rotas da aplicação
 ├─ auth/
 │  ├─ AuthProvider.tsx / context.ts / useAuth.ts
 │  ├─ storage.ts                 # persistência da sessão (local/session storage)
@@ -51,6 +51,14 @@ src/
 ├─ recipes/
 │  ├─ types.ts                   # Recipe, RecipeContent (formato do snapshot do chat), escopos
 │  └─ logic.ts                   # macros pela TACO, recomendação por refeição, busca
+├─ meal-logs/
+│  ├─ types.ts                   # MealLog, comentários, avaliações (✓ / ⚠ / ✗)
+│  └─ period.ts                  # dia / semana / mês no fuso do navegador, colunas do gráfico
+├─ appointments/
+│  └─ types.ts                   # Appointment, disponibilidade, horários livres, helpers de data
+├─ theme/
+│  ├─ theme.ts                   # tema claro/escuro: classe "dark" no <html> + localStorage
+│  └─ dark.css                   # remapeia as classes de cor do Tailwind no tema escuro
 ├─ lib/
 │  ├─ api.ts                     # Axios + retry de falha de rede + refresh JWT (singleton promise)
 │  └─ supabase.ts                # cliente Supabase para login social
@@ -61,7 +69,10 @@ src/
 │  └─ taco_foods.ts              # base local TACO (~80 alimentos brasileiros)
 ├─ assets/                       # logo, imagem do hero
 ├─ components/
-│  ├─ Navbar.tsx                 # navbar pública (Home, Login, Register)
+│  ├─ Navbar.tsx                 # navbar pública (Home, Login, Register), com o interruptor de tema
+│  ├─ AppHeader.tsx              # barra superior das páginas autenticadas (64 px, como a Navbar), com o interruptor de tema
+│  ├─ ThemeToggle.tsx            # interruptor claro/escuro (sol e lua)
+│  ├─ AuthAside.tsx              # painel lateral do login e do cadastro
 │  ├─ BackLink.tsx               # link "voltar" padronizado
 │  ├─ ToggleSwitch.tsx           # switch reutilizável
 │  ├─ FoodSearch.tsx             # autocomplete TACO com dropdown
@@ -73,6 +84,13 @@ src/
 │  ├─ RecipeChatBox.tsx          # box da receita na bolha do chat ("Aceitar e salvar")
 │  ├─ RecipePickerModal.tsx      # escolher receita do livro para enviar no chat
 │  ├─ ShareRecipeModal.tsx       # escolher conversa para compartilhar uma receita
+│  ├─ MealLogForm.tsx            # enviar foto de refeição (tipo, horário, kcal, peso, observações)
+│  ├─ MealLogDetailModal.tsx     # foto + avaliação do nutricionista + conversa
+│  ├─ MealLogSummary.tsx         # resumo e gráfico de progresso do período
+│  ├─ AppointmentForm.tsx        # propor / remarcar (paciente pelo calendário; nutricionista com data, duração e local)
+│  ├─ AvailabilityCalendar.tsx   # calendário mensal com dias e horários livres do nutricionista
+│  ├─ AvailabilitySettingsModal.tsx  # nutricionista: dias, horário, duração, endereço e link
+│  ├─ UpcomingAppointments.tsx   # painel "Próximas consultas" do Dashboard
 │  └─ ReminderForm.tsx           # formulário de lembrete
 └─ pages/
    ├─ Home.tsx                   # landing page
@@ -90,6 +108,8 @@ src/
    ├─ RecipeBook.tsx             # livro de receitas (Todas / Minhas / Salvas / Públicas)
    ├─ RecipeCreate.tsx / RecipeEdit.tsx / RecipeDetail.tsx
    ├─ RecipePrint.tsx            # receita para impressão / PDF
+   ├─ MealLogs.tsx               # diário de refeições (paciente envia, nutricionista avalia)
+   ├─ Appointments.tsx           # consultas + quadro "Sua disponibilidade" (nutricionista)
    ├─ Inbox.tsx                  # caixa de entrada de notificações
    ├─ NotificationSettings.tsx   # preferências de notificação
    ├─ Reminders.tsx              # lembretes (paciente e nutricionista)
@@ -101,7 +121,7 @@ src/
 
 - `routes` centraliza as rotas e decide quais ficam atrás de `RequireAuth`
 - `auth` e `profile` concentram o estado compartilhado de sessão e perfil via Context
-- `diet`, `recipes`, `notifications` e `reminders` definem tipos e utilitários de cada domínio
+- `diet`, `recipes`, `meal-logs`, `appointments`, `notifications` e `reminders` definem tipos e utilitários de cada domínio
 - `pages` concentra as telas principais, uma por rota
 - `components` reúne elementos reutilizáveis entre páginas (inclusive editores inteiros, como `MealsEditor`, compartilhado entre plano e preset)
 - `lib` e `config` centralizam a comunicação externa (API própria via Axios, Supabase para login social)
@@ -127,6 +147,11 @@ src/
 - **Polling** em vez de WebSocket: chat a cada 5s, contadores de mensagens e notificações a cada 30s.
 - **PDF via impressão do navegador**: relatório de adesão (`AdherencePrint`) e receita (`RecipePrint`) são páginas próprias que chamam `window.print()` ao carregar, com botões marcados `print:hidden` — o usuário escolhe "Salvar como PDF". Sem biblioteca de PDF.
 - **Receita no chat renderizada pelo snapshot**: `RecipeChatBox` usa `recipe_snapshot` da mensagem (não a receita original), então continua funcionando se o autor apagar ou tornar a receita privada.
+- **Datas no fuso do navegador**: o diário de refeições e as consultas mandam e recebem instantes ISO (`toISOString`). Os limites de dia, semana (começando na segunda) e mês são calculados no cliente (`meal-logs/period.ts`), então "hoje" é o dia local do usuário.
+- **Estado de carregamento sem `setState` no efeito**: em `MealLogs` o resultado da busca é guardado junto com a chave da consulta (paciente + período); enquanto a chave atual não bate, a tela mostra "carregando". Atende à regra `react-hooks/set-state-in-effect` do lint.
+- **Gráfico de progresso em HTML/Tailwind**: barras empilhadas por dia (semana) ou por semana (mês), com as cores de status (verde / amarelo / vermelho / cinza para aguardando) sempre acompanhadas de ícone e rótulo na legenda, e os números de cada coluna ao passar o mouse. Sem biblioteca de gráficos.
+- **Calendário de agendamento**: o paciente nunca digita data, duração ou local. `AvailabilityCalendar` busca `GET /availability/slots` do mês, destaca os dias com horário livre e mostra os horários do dia escolhido; o horário vai para a API exatamente como veio (instante ISO). Duração, endereço e link aparecem só como informação, porque quem define é o nutricionista.
+- **Tema escuro sem `dark:` espalhado**: o interruptor (`ThemeToggle`, no canto direito de `AppHeader` e da `Navbar`) põe ou tira a classe `dark` do `<html>` e grava a escolha no `localStorage` (padrão: tema claro). `theme/dark.css` remapeia, só na tela, as classes de cor que o app usa — neutros (`white`/`gray`) para tons escuros e fundos claros de destaque (50–200) para versões translúcidas da mesma cor —, então todas as páginas mudam juntas sem alterar seus componentes. Um script curto no `index.html` aplica o tema salvo antes do React carregar, evitando o flash branco. Ao usar uma classe de cor neutra ou clara nova, é preciso adicionar o par em `dark.css`.
 - **Base TACO local e receitas no backend**: a Tabela TACO continua sendo um arquivo TypeScript no frontend, usada no autocomplete e no cálculo de macros (ingredientes em g/ml entram direto; outras unidades contam como porções do `default_qty`). As receitas vêm da API (`GET /recipes?scope=all` = próprias + salvas + públicas/sistema), e a sugestão por refeição continua 100% no cliente, por sobreposição de palavras-chave entre ingredientes e itens da refeição, com desempate a favor das receitas próprias e salvas (sem IA, sem custo).
 - **Lista de compras em `localStorage`** por simplicidade (não sincroniza entre dispositivos). O checklist da dieta, que também era local, migrou para o backend em 01/09/2026.
 - **Identidade visual**: laranja como cor primária, logo aplicado em navbar, login, cadastro, dashboard e favicon; navegação de volta padronizada em `BackLink`.
@@ -164,7 +189,7 @@ Não há testes automatizados no frontend. A validação é manual (build, lint 
 
 ## Estado atual
 
-O frontend está integrado de ponta a ponta com o backend para todo o domínio nutricional, livro de receitas, comunicação, lembretes e notificações, com login por email/senha. O login social inicia o redirecionamento, mas o callback ainda não fecha a sessão.
+O frontend está integrado de ponta a ponta com o backend para todo o domínio nutricional, livro de receitas, diário de refeições com fotos, consultas, comunicação, lembretes e notificações, com login por email/senha. O login social inicia o redirecionamento, mas o callback ainda não fecha a sessão.
 
 ## Próximo passo natural
 

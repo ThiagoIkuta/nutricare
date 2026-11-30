@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import AppHeader from "../components/AppHeader";
 import { useNavigate, useParams } from "react-router-dom";
 
 import { api, getApiErrorMessage } from "../lib/api";
@@ -43,12 +44,12 @@ export default function RecipeEdit() {
 
   return (
     <main className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b border-gray-200 px-6 py-4">
+      <AppHeader>
         <div className="mx-auto max-w-3xl">
           <BackLink to={`/app/receitas/${id}`} label="Receita" />
           <h1 className="mt-0.5 text-xl font-bold text-gray-900">Editar receita</h1>
         </div>
-      </header>
+      </AppHeader>
       <div className="mx-auto max-w-3xl px-6 py-8">
         {loadError && <p className="rounded-xl bg-red-50 px-4 py-2.5 text-sm text-red-600">{loadError}</p>}
         {!loadError && !recipe && <p className="text-sm text-gray-400">Carregando receita...</p>}

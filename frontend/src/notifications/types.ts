@@ -1,4 +1,10 @@
-export type NotificationType = "reminder" | "invite" | "diet_plan_assigned" | "chat_summary";
+export type NotificationType =
+  | "reminder"
+  | "invite"
+  | "diet_plan_assigned"
+  | "chat_summary"
+  | "meal_log"
+  | "appointment";
 
 export type NotificationItem = {
   id: number | string;

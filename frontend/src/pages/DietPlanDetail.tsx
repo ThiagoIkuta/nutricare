@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import AppHeader from "../components/AppHeader";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   Calendar,
@@ -250,7 +251,7 @@ export default function DietPlanDetail() {
   return (
     <main className="min-h-screen bg-gray-50">
       {/* Header */}
-      <header className="bg-white border-b border-gray-200 px-6 py-4">
+      <AppHeader>
         <div className="mx-auto max-w-3xl flex items-start justify-between gap-4">
           <div className="flex-1 min-w-0">
             <BackLink to="/app/dietas" label="Planos Alimentares" />
@@ -287,7 +288,7 @@ export default function DietPlanDetail() {
             )}
           </div>
         </div>
-      </header>
+      </AppHeader>
 
       <div className="mx-auto max-w-3xl px-6 py-8 space-y-6">
         {error && <p className="rounded-xl bg-red-50 px-4 py-2.5 text-sm text-red-600">{error}</p>}

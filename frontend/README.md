@@ -11,8 +11,11 @@ O frontend fornece a interface principal para:
 - gestão de pacientes e vínculos, com visão agregada de adesão
 - dieta do paciente com checklist, adesão, receitas e lista de compras
 - livro de receitas (públicas e privadas, salvar, PDF, compartilhar no chat)
+- diário de refeições com fotos avaliadas pelo nutricionista e progresso por período
+- consultas (agenda do nutricionista, calendário de horários livres para o paciente, confirmar, remarcar, cancelar)
 - mensagens (texto, imagem e receita), lembretes e notificações
 - relatório de adesão em PDF
+- tema claro e escuro, com interruptor (sol/lua) no canto superior direito
 
 ## Stack
 - React 19
@@ -32,18 +35,21 @@ frontend/
 ├─ public/
 ├─ src/
 │  ├─ auth/            # sessão, AuthProvider, RequireAuth
-│  ├─ components/      # BackLink, ToggleSwitch, FoodSearch, MealsEditor, PresetsTab, ReminderForm, Navbar, componentes de receita
+│  ├─ components/      # BackLink, ToggleSwitch, FoodSearch, MealsEditor, PresetsTab, ReminderForm, Navbar, componentes de receita, de diário de refeições e de consultas
 │  ├─ config/          # env.ts (VITE_API_URL)
 │  ├─ data/            # base TACO local
+│  ├─ appointments/    # tipos e helpers de consultas e disponibilidade
 │  ├─ diet/            # tipos de dieta, presets e adesão
 │  ├─ hooks/           # polling de mensagens e notificações não lidas
 │  ├─ lib/             # api.ts (Axios) e supabase.ts
+│  ├─ meal-logs/       # tipos do diário de refeições e cálculo de dia/semana/mês
 │  ├─ notifications/   # tipos de notificações e lembretes
 │  ├─ pages/           # uma página por rota
 │  ├─ profile/         # ProfileProvider, useProfile
 │  ├─ recipes/         # tipos de receita, macros, recomendação e busca
 │  ├─ reminders/       # estado do formulário e formatação PT-BR
 │  ├─ routes/          # todas as rotas
+│  ├─ theme/           # tema claro/escuro (theme.ts + dark.css)
 │  ├─ App.tsx
 │  ├─ index.css
 │  └─ main.tsx
@@ -81,6 +87,8 @@ frontend/
 - `/app/receitas` — livro de receitas (Todas / Minhas / Salvas / Públicas)
 - `/app/receitas/nova`, `/app/receitas/:id`, `/app/receitas/:id/editar`
 - `/app/receitas/:id/imprimir` — receita para impressão / PDF
+- `/app/refeicoes` — diário de refeições (paciente envia fotos; nutricionista escolhe o paciente e avalia)
+- `/app/consultas` — consultas: aguardando resposta, próximas e histórico; o nutricionista edita a disponibilidade e o paciente agenda pelo calendário
 
 ## Como rodar
 
@@ -107,7 +115,7 @@ Sem `VITE_API_URL`, o app usa `http://127.0.0.1:8000/api/v1`. Sem as variáveis 
 ## Funcionalidades atuais
 - autenticação por email/senha, com refresh automático de token e retry em falhas de rede
 - setup e edição de perfil, com upload de foto
-- dashboard por papel, com badges de mensagens e notificações não lidas e convites pendentes
+- dashboard por papel, com painel de próximas consultas, badges de mensagens e notificações não lidas e convites pendentes
 - pacientes ativos ordenados por quem precisa de atenção (sem plano, menor adesão)
 - criação e edição de planos alimentares (busca TACO, edição por dia)
 - presets: 5 modelos prontos + modelos próprios, com duplicar e atribuir a paciente
@@ -119,6 +127,9 @@ Sem `VITE_API_URL`, o app usa `http://127.0.0.1:8000/api/v1`. Sem as variáveis 
 - chat com envio de imagens e de receitas (box com "Aceitar e salvar") e notificação nativa do navegador
 - caixa de entrada de notificações, preferências e lembretes
 - relatório de adesão em PDF
+- tema claro e escuro, com interruptor (sol/lua) no canto superior direito
+- diário de refeições: envio de fotos com tipo, horário, kcal, peso e observações; avaliação ✓ / ⚠ / ✗; conversa por foto; navegação por dia, semana e mês com resumo de progresso
+- consultas: o nutricionista configura dias, horários, duração, endereço e link (padrão seg–sex, 09:00–18:00) e marca consultas; o paciente solicita escolhendo um horário livre no calendário; a outra parte confirma ou recusa; remarcar, cancelar e marcar como realizada
 
 ## Observações importantes
 - **Login social incompleto:** os botões do Google e da Apple redirecionam para o provedor, mas `AuthCallback.tsx` usa `getSessionFromUrl()`, que não existe no `supabase-js` v2. Por isso o retorno sempre falha e volta para `/login`.

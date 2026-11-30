@@ -87,14 +87,16 @@ Fluxo típico:
 3. nutricionista cria a dieta do zero ou a partir de um modelo (preset) e ativa o plano
 4. paciente recebe a notificação, acompanha a dieta, marca o que consumiu e gera a lista de compras
 5. lembretes (refeição, água, medicação) ajudam o paciente a manter a rotina
-6. nutricionista acompanha a adesão de cada paciente e prioriza quem precisa de atenção
-7. comunicação ocorre via chat, com texto, imagens e receitas — o paciente pode aceitar e guardar no próprio livro as receitas que o nutricionista envia
+6. paciente fotografa as refeições e o nutricionista avalia cada uma (✓ aprovada, ⚠ atenção, ✗ reprovada), comenta e acompanha o progresso por dia, semana e mês
+7. nutricionista acompanha a adesão de cada paciente e prioriza quem precisa de atenção
+8. o nutricionista define os dias, horários e duração de atendimento; o paciente solicita consultas escolhendo um horário livre no calendário, e o outro lado confirma
+9. comunicação ocorre via chat, com texto, imagens e receitas — o paciente pode aceitar e guardar no próprio livro as receitas que o nutricionista envia
 
 ---
 
 ## 7. Funcionalidades Principais
 
-Situação em outubro/2026:
+Situação em novembro/2026:
 
 | Funcionalidade | Situação |
 |---|---|
@@ -114,6 +116,10 @@ Situação em outubro/2026:
 | chat entre nutricionista e paciente (texto e imagem) | implementada |
 | notificações e lembretes | implementada — dentro do app, sem push ou e-mail |
 | relatório de adesão em PDF | implementada |
+| diário de refeições com fotos avaliadas pelo nutricionista (✓ / ⚠ / ✗) e conversa por foto | implementada |
+| progresso das refeições por dia, semana e mês | implementada |
+| agendamento de consultas (marcar, solicitar, confirmar, remarcar, cancelar) | implementada — sem lembrete automático antes da consulta |
+| agenda do nutricionista (dias, horários, duração, endereço e link) e calendário de horários livres para o paciente | implementada — padrão seg–sex, 09:00–18:00 |
 
 ---
 

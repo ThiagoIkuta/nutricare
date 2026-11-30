@@ -283,6 +283,18 @@ class NotificationService:
         }).execute()
 
     @staticmethod
+    def notify_safe(
+        recipient_id: str, notification_type: str, title: str, body: str, reference_id: int
+    ) -> None:
+        """Best-effort: a failed notification must never break the action that triggered it."""
+        try:
+            NotificationService._create_system_notification(
+                recipient_id, notification_type, title, body, reference_id
+            )
+        except Exception:
+            pass
+
+    @staticmethod
     def notify_invite_sent(patient_id: str, nutritionist_username: str | None, care_link_id: int) -> None:
         NotificationService._create_system_notification(
             recipient_id=patient_id,

@@ -1,7 +1,10 @@
 from typing import Protocol, TypedDict, cast
 
+import httpx
+
 from app.core.config import settings
 from supabase import create_client
+from supabase.lib.client_options import SyncClientOptions
 
 
 class SupabaseUser(TypedDict, total=False):
@@ -44,10 +47,29 @@ def _require_env(value: str, name: str) -> str:
     return value
 
 
+def _client_options() -> SyncClientOptions:
+    """Cliente HTTP próprio, em HTTP/1.1 com pool de conexões.
+
+    Por padrão o supabase-py usa HTTP/2 numa única conexão compartilhada. O
+    FastAPI atende as rotas síncronas em várias threads ao mesmo tempo, e essas
+    threads disputando a mesma conexão HTTP/2 causavam `httpx.ReadError`
+    (500 intermitente sempre que uma tela dispara várias chamadas juntas, como
+    o Dashboard). Em HTTP/1.1 cada requisição simultânea usa uma conexão do
+    pool, o que é seguro entre threads. Cada cliente Supabase recebe o seu.
+    """
+    http_client = httpx.Client(
+        http2=False,
+        timeout=httpx.Timeout(30.0),
+        limits=httpx.Limits(max_connections=20, max_keepalive_connections=10),
+        follow_redirects=True,
+    )
+    return SyncClientOptions(httpx_client=http_client)
+
+
 def get_public_supabase_client() -> SupabaseClientProtocol:
     url = _require_env(settings.SUPABASE_URL, "SUPABASE_URL")
     key = _require_env(settings.SUPABASE_KEY, "SUPABASE_KEY")
-    client = create_client(url, key)
+    client = create_client(url, key, options=_client_options())
     # create_client returns a concrete Client implementation; cast via object
     # first to satisfy strict static checks that the concrete type may not
     # structurally overlap the Protocol.
@@ -63,7 +85,7 @@ def get_admin_supabase_client() -> SupabaseClientProtocol:
             "Configure SUPABASE_SECRET_KEY ou SUPABASE_SERVICE_ROLE_KEY no .env"
         )
 
-    client = create_client(url, admin_key)
+    client = create_client(url, admin_key, options=_client_options())
     return cast(SupabaseClientProtocol, cast(object, client))
 
 

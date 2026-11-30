@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 
 import logo from "../assets/logo.png";
+import ThemeToggle from "./ThemeToggle";
 
 export default function Navbar() {
   return (
@@ -46,6 +47,8 @@ export default function Navbar() {
           >
             Entrar
           </Link>
+
+          <ThemeToggle />
         </div>
       </div>
     </header>

@@ -12,6 +12,9 @@ Este backend é responsável por:
 - livro de receitas (públicas, privadas, de sistema e salvas)
 - mensagens de texto, imagem e receita entre nutricionista e paciente (com "Aceitar e salvar" da receita recebida)
 - lembretes recorrentes, notificações e preferências de notificação
+- diário de refeições: fotos enviadas pelo paciente, avaliação do nutricionista (✓ / ⚠ / ✗) e conversa por foto
+- consultas propostas por qualquer lado do vínculo, com confirmação, remarcação, cancelamento e conclusão
+- agenda do nutricionista (dias, horários, duração padrão, endereço e link) e horários livres para o calendário do paciente
 
 ## Stack
 - Python
@@ -54,7 +57,7 @@ backend/
 
 ## Endpoints
 
-Todos sob o prefixo `/api/v1` — 63 endpoints no total. A documentação interativa fica em `/docs` (Swagger).
+Todos sob o prefixo `/api/v1` — 81 endpoints no total. A documentação interativa fica em `/docs` (Swagger).
 
 | Domínio | Endpoints |
 |---|---|
@@ -67,6 +70,9 @@ Todos sob o prefixo `/api/v1` — 63 endpoints no total. A documentação intera
 | Receitas | `GET /recipes?scope=` (`all`, `mine`, `saved` ou `public`), `POST /recipes`, `GET /recipes/{id}`, `PATCH /recipes/{id}`, `DELETE /recipes/{id}`, `POST /recipes/{id}/save`, `DELETE /recipes/{id}/save` |
 | Lembretes | `GET /reminders`, `POST /reminders`, `PUT /reminders/{id}`, `DELETE /reminders/{id}` |
 | Notificações | `GET /notifications`, `GET /notifications/unread-counts`, `POST /notifications/{id}/read`, `POST /notifications/read-all`, `GET /notifications/preferences`, `PUT /notifications/preferences` |
+| Diário de refeições | `GET /meal-logs?patient_id=&start=&end=`, `POST /meal-logs` (multipart), `GET /meal-logs/{id}`, `PATCH /meal-logs/{id}`, `DELETE /meal-logs/{id}`, `PUT /meal-logs/{id}/reaction`, `POST /meal-logs/{id}/comments`, `DELETE /meal-logs/{id}/comments/{comment_id}` |
+| Consultas | `GET /appointments?start=&end=`, `POST /appointments`, `PATCH /appointments/{id}`, `POST /appointments/{id}/confirm`, `POST /appointments/{id}/decline`, `POST /appointments/{id}/cancel`, `POST /appointments/{id}/complete` |
+| Disponibilidade | `GET /availability/me`, `PUT /availability/me`, `GET /availability/slots?care_link_id=&start=&end=` |
 | Health | `GET /health/` |
 
 ## Como rodar
@@ -88,7 +94,7 @@ Swagger em `http://localhost:8000/docs`.
 pytest
 ```
 
-Hoje são 20 testes: cálculo de recorrência dos lembretes (`tests/test_recurrence.py`), regras de visibilidade/edição de presets (`tests/test_preset_service.py`) e de receitas, incluindo a cópia de receita aceita pelo chat (`tests/test_recipe_service.py`).
+Hoje são 56 testes, e rodam sem `.env` (`tests/conftest.py` define variáveis fictícias): transições de status das consultas (`tests/test_appointment_rules.py`), horários livres e configurações de disponibilidade (`tests/test_availability_rules.py`), validações de entrada (`tests/test_validation.py`), cálculo de recorrência dos lembretes (`tests/test_recurrence.py`), regras de visibilidade/edição de presets (`tests/test_preset_service.py`) e de receitas, incluindo a cópia de receita aceita pelo chat (`tests/test_recipe_service.py`).
 
 ## Configuração do ambiente
 Crie um arquivo `.env` com base no `.env.example`:
@@ -108,15 +114,19 @@ Não há ferramenta de migrations. As alterações de schema mais recentes estã
 - `0002_diet_plan_presets.sql` — tabela de presets + 5 presets padrão
 - `0002_meal_completions.sql` — registro de adesão (itens consumidos por data)
 - `0003_recipes.sql` — livro de receitas, receitas salvas, 24 receitas de sistema e receitas compartilhadas no chat
+- `0004_meal_logs_appointments.sql` — diário de refeições (fotos e comentários) e consultas
+- `0005_nutritionist_availability.sql` — agenda do nutricionista (sem linha = seg–sex, 09:00–18:00, 50 min)
 
-Os buckets de imagem são criados pelos scripts `scripts/create_chat_attachments_bucket.py` e `scripts/create_avatars_bucket.py`.
+Os buckets de imagem são criados pelos scripts `scripts/create_chat_attachments_bucket.py`, `scripts/create_avatars_bucket.py` e `scripts/create_meal_photos_bucket.py`.
 
 As tabelas mais antigas (perfis, vínculos, planos, mensagens) e as de lembretes/notificações ainda não têm SQL versionado no repositório.
 
 ## Observações de implementação
 - Todas as queries de dados usam o cliente `supabase_admin` (service role), que ignora o RLS de propósito: as permissões (papel do usuário, vínculo ativo, dono do recurso) são checadas nos services.
 - Lembretes não têm worker em segundo plano: viram notificação quando o usuário consulta `/notifications` ou `/notifications/unread-counts`.
-- Imagens do chat ficam num bucket privado e são entregues por signed URLs de curta duração; o tipo do arquivo é validado pelos bytes reais.
+- Imagens do chat e fotos de refeição ficam em buckets privados e são entregues por signed URLs de curta duração; o tipo do arquivo é validado pelos bytes reais.
+- Fotos de refeição e consultas usam instantes ISO com fuso (`timestamptz`); o frontend calcula dia/semana/mês no fuso do navegador.
+- Os horários livres da agenda são calculados no fuso do nutricionista (`America/Sao_Paulo`) com `zoneinfo`; o pacote `tzdata` está no `requirements.txt` porque o Python no Windows não traz a base de fusos.
 - Receitas compartilhadas no chat guardam uma cópia do conteúdo (`recipe_snapshot`) na mensagem, para continuar abrindo mesmo se a original for apagada ou ficar privada.
 - Em produção, o backend roda no Render.
 

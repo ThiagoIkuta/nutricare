@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import AppHeader from "../components/AppHeader";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Bookmark, BookmarkCheck, FileText, Globe, Lock, Pencil, Share2, Trash2 } from "lucide-react";
 
@@ -61,7 +62,7 @@ export default function RecipeDetail() {
 
   return (
     <main className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b border-gray-200 px-6 py-4">
+      <AppHeader>
         <div className="mx-auto max-w-3xl">
           <BackLink to="/app/receitas" label="Livro de Receitas" />
           <h1 className="mt-0.5 text-xl font-bold text-gray-900">{recipe?.title ?? "Receita"}</h1>
@@ -74,7 +75,7 @@ export default function RecipeDetail() {
             </p>
           )}
         </div>
-      </header>
+      </AppHeader>
 
       <div className="mx-auto max-w-3xl px-6 py-6 space-y-4">
         {loadError && <p className="rounded-xl bg-red-50 px-4 py-2.5 text-sm text-red-600">{loadError}</p>}

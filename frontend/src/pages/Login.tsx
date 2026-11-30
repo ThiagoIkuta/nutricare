@@ -7,6 +7,7 @@ import { supabase } from "../lib/supabase";
 import type { AuthSession } from "../auth/types";
 import { api, getApiErrorMessage } from "../lib/api";
 import logo from "../assets/logo.png";
+import AuthAside from "../components/AuthAside";
 import Navbar from "../components/Navbar";
 
 type FormData = {
@@ -49,20 +50,21 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen font-[Inter] bg-[#f5f5f5]">
+    <div className="min-h-screen font-[Inter] bg-gray-100">
       <Navbar />
 
       <div className="flex min-h-[calc(100vh-4rem)]">
 
       {/* Lado esquerdo */}
-      <div className="w-[35%] bg-orange-500 hidden lg:block" />
+      <AuthAside title="Bem-vindo de volta" subtitle="Acompanhe planos, refeições e consultas em um só lugar." />
 
-      <div className="flex w-full lg:w-[65%] items-center justify-center px-6">
+      <div className="flex w-full lg:w-[60%] items-center justify-center px-6">
         <div className="w-full max-w-md">
-          <div className="flex items-center justify-center gap-3 mb-10">
+          <div className="flex items-center justify-center gap-3 mb-2">
             <img src={logo} alt="NutriCare" className="h-10 w-10 object-contain" />
             <h1 className="text-3xl font-bold text-gray-900">NutriCare</h1>
           </div>
+          <p className="text-center text-sm text-gray-500 mb-8">Entre na sua conta para continuar</p>
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             <input
@@ -98,7 +100,7 @@ export default function Login() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full h-11 rounded-xl bg-yellow-400 font-semibold text-gray-900 hover:bg-yellow-500 transition disabled:opacity-60 disabled:cursor-not-allowed"
+              className="w-full h-11 rounded-xl bg-orange-500 font-semibold text-white hover:bg-orange-600 transition disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {isSubmitting ? "Entrando..." : "Entrar"}
             </button>

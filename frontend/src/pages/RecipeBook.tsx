@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import AppHeader from "../components/AppHeader";
 import { Link } from "react-router-dom";
 import { BookOpen, Globe, Lock, Plus, Search } from "lucide-react";
 
@@ -48,7 +49,7 @@ export default function RecipeBook() {
 
   return (
     <main className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b border-gray-200 px-6 py-4">
+      <AppHeader>
         <div className="mx-auto max-w-4xl flex items-center justify-between gap-4">
           <div>
             <BackLink to="/app" label="Dashboard" />
@@ -61,7 +62,7 @@ export default function RecipeBook() {
             <Plus className="h-4 w-4" /> Nova receita
           </Link>
         </div>
-      </header>
+      </AppHeader>
 
       <div className="mx-auto max-w-4xl px-6 py-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
