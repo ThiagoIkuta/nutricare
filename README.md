@@ -92,7 +92,7 @@ A solução foi estruturada em frontend e backend independentes, com autenticaç
 - painel de próximas consultas no Dashboard dos dois perfis
 
 ### Mensagens e comunicação
-- chat entre nutricionista e paciente
+- chat entre nutricionista e paciente, com as fotos de perfil
 - envio de imagens no chat
 - envio de receitas no chat, exibidas como uma box com "Aceitar e salvar" (cria uma cópia privada no livro de quem recebeu)
 - marcação de mensagens como lidas
@@ -183,6 +183,7 @@ A pasta `docs/` contém os principais registros de arquitetura e status do proje
 O projeto está em estágio funcional avançado e publicado (backend no Render, frontend na Vercel). Todo o domínio principal está implementado e validado manualmente, com os primeiros testes automatizados no backend. Os pontos pendentes são:
 - conclusão do login social (Google/Apple)
 - ampliação dos testes automatizados (backend) e início dos testes no frontend
+- corrigir os 4 erros antigos de lint do frontend (`FoodSearch.tsx` e `Login.tsx`), que deixam o job de frontend do CI (GitHub Actions) vermelho
 - paginação em listagens de grande volume
 - versionamento completo do schema do banco em `backend/sql/`
 

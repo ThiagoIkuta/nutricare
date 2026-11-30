@@ -399,6 +399,13 @@ Pacientes e nutricionistas passam a ter um livro de receitas próprio, com recei
 
 ---
 
+## CI (10/11 – 16/11/2026) — GitHub Actions
+
+- Workflow `.github/workflows/ci.yml`, adicionado pela equipe: em todo push e pull request para a `main`, roda `pytest` no backend e `npm run lint` + `npm run build` no frontend.
+- Os testes do backend passam sem `.env` graças ao `tests/conftest.py` (variáveis fictícias, Sprint 11). O lint do frontend ainda falha por 4 erros antigos (`FoodSearch.tsx` e `Login.tsx`).
+
+---
+
 ## SPRINT 11 (30/11/2026) — Diário de refeições com fotos e consultas
 
 ### Banco (`backend/sql/0004_meal_logs_appointments.sql` + bucket `meal-photos`)
@@ -455,7 +462,7 @@ Ajuste pedido depois da primeira versão das consultas: o paciente escolhia data
 - `theme/theme.ts`: classe `dark` no `<html>` + `localStorage` (padrão: tema claro), com um script no `index.html` que aplica o tema salvo antes do React carregar.
 - Botões de ação principal trocados do amarelo para o laranja da marca (os amarelos de aviso continuam).
 - Fotos de perfil no chat: a lista de conversas e o cabeçalho mostram a foto da outra pessoa, e cada sequência de mensagens dela termina com a foto ao lado (`UserAvatar`, com as iniciais quando não há foto). O backend passou a devolver `other_avatar_url` em `/messages/links` e `sender_avatar_url` nas mensagens.
-- Barra superior das telas logadas (`AppHeader`) com a mesma altura da barra pública (64 px) e o interruptor de tema na mesma posição dela; lua do interruptor no verde-água da logo (`#6FE3C4`); ícones das funcionalidades da página principal e das ferramentas do Dashboard (nutricionista e paciente) em cores diferentes, com a mesma cor para a mesma funcionalidade nas duas telas (laranja, índigo, verde-água, rosa, âmbar, azul, violeta e verde). Página principal redesenhada: topo claro com brilho laranja suave, texto à esquerda e prévia ilustrativa do app à direita, seis funcionalidades reais em cards e planos com o destaque em contorno laranja. Login e cadastro ganharam o painel lateral `AuthAside` (logo, frase e benefícios) no lugar da faixa laranja vazia, e o login passou a usar o mesmo fundo do cadastro. Tudo conferido com capturas nos dois temas.
+- Barra superior das telas logadas (`AppHeader`) com a mesma altura da barra pública (64 px) e o interruptor de tema na mesma posição dela; lua do interruptor no verde-água da logo (`#6FE3C4`); ícones das funcionalidades da página principal e das ferramentas do Dashboard (nutricionista e paciente) em cores diferentes, com a mesma cor para a mesma funcionalidade nas duas telas (laranja, índigo, verde-água, rosa, âmbar, azul, violeta e verde). Página principal redesenhada: topo claro com brilho laranja suave, texto à esquerda e prévia ilustrativa do app à direita, seis funcionalidades reais em cards e planos com o destaque em contorno laranja. Os planos listam só funcionalidades que o app já tem (saíram suporte por e-mail, gerente de conta, integrações, painel da clínica e limites de pacientes, que o app não aplica), e o selo "Sem cartão de crédito" foi removido. Login e cadastro ganharam o painel lateral `AuthAside` (logo, frase e benefícios) no lugar da faixa laranja vazia, e o login passou a usar o mesmo fundo do cadastro. Tudo conferido com capturas nos dois temas.
 - `theme/dark.css`: em vez de adicionar variantes `dark:` em ~110 classes espalhadas por 29 páginas, remapeia essas classes no tema escuro — neutros para tons escuros, fundos claros de destaque para versões translúcidas — mantendo o laranja da marca e os botões de cor forte. Só vale na tela; PDFs continuam claros.
 
 ---
@@ -527,7 +534,7 @@ Ajuste pedido depois da primeira versão das consultas: o paciente escolhia data
 | Área | Início | Estado atual |
 |---|---|---|
 | **Autenticação** | Login/registro simples, sem renovação | JWT refresh automático com singleton promise, token aplicado sem corrida, retry de falha de rede |
-| **Rotas** | ~5 rotas básicas | 30 rotas (26 protegidas via `RequireAuth`) |
+| **Rotas** | ~5 rotas básicas | 29 rotas (25 protegidas via `RequireAuth`) |
 | **Dashboard** | Cards estáticos por role | Badges de mensagens e notificações, banner de convites, avatar, cards de lembretes e receitas, tela de erro própria |
 | **Dieta do paciente** | Visualização estática | Checklist salvo no servidor por data real, gráfico de adesão, histórico de peso, receitas sugeridas, PDF |
 | **Editor de plano** | Apenas visualização | Editor inline por dia + aplicar para todos os dias + criação a partir de presets |

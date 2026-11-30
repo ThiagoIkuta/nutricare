@@ -6,7 +6,7 @@
 
 O frontend é uma aplicação integrada de ponta a ponta com o backend. Além dos fluxos do MVP (autenticação, pacientes, planos, dieta, lista de compras, mensagens, perfil), ganhou entre agosto e novembro de 2026: **caixa de entrada de notificações, preferências e lembretes**, **presets de planos alimentares**, **envio de imagens no chat e upload de foto de perfil**, **checklist da dieta persistido no backend**, **visão agregada de pacientes** para o nutricionista, o **livro de receitas** (públicas/privadas, PDF, compartilhamento no chat), o **diário de refeições com fotos** avaliadas pelo nutricionista e as **consultas**. Também recebeu identidade visual própria (logo) e está publicado na Vercel.
 
-A aplicação tem **30 rotas** (`frontend/src/routes/index.tsx`), das quais 26 ficam atrás do guard `RequireAuth`.
+A aplicação tem **29 rotas** (`frontend/src/routes/index.tsx`), das quais 25 ficam atrás do guard `RequireAuth`.
 
 ## O que já foi implementado
 
@@ -15,7 +15,7 @@ A aplicação tem **30 rotas** (`frontend/src/routes/index.tsx`), das quais 26 f
 - React Router DOM v7, com rotas protegidas via `<RequireAuth />`; usuário logado que abre `/login` ou `/register` vai direto para `/app`
 - Axios centralizado em `lib/api.ts`: retry automático (até 2x) em falhas de rede e refresh do JWT em 401 com singleton `refreshPromise`
 - Token aplicado de forma síncrona no `AuthProvider` (corrige a corrida em que a primeira chamada de uma página saía sem `Authorization` e caía em modo demo)
-- Componentes reutilizáveis: `BackLink`, `ToggleSwitch`, `MealsEditor`, `FoodSearch`, `ReminderForm`, `PresetsTab`, `RecipeView`, `RecipeForm`, `RecipeModal`, `RecipeChatBox`, `RecipePickerModal`, `ShareRecipeModal`, `MealLogForm`, `MealLogDetailModal`, `MealLogSummary`, `AppointmentForm`, `UpcomingAppointments`, `AvailabilityCalendar`, `AvailabilitySettingsModal`, `AppHeader`, `ThemeToggle`
+- Componentes reutilizáveis: `BackLink`, `ToggleSwitch`, `MealsEditor`, `FoodSearch`, `ReminderForm`, `PresetsTab`, `RecipeView`, `RecipeForm`, `RecipeModal`, `RecipeChatBox`, `RecipePickerModal`, `ShareRecipeModal`, `MealLogForm`, `MealLogDetailModal`, `MealLogSummary`, `AppointmentForm`, `UpcomingAppointments`, `AvailabilityCalendar`, `AvailabilitySettingsModal`, `AppHeader`, `ThemeToggle`, `AuthAside`, `UserAvatar`
 - Identidade visual: logo na navbar, login, cadastro, dashboard e favicon; laranja como cor primária; botões de ação principal em laranja (antes amarelos)
 - **Tema claro e escuro:** interruptor com ícones de sol e lua no canto superior direito da barra superior de todas as telas (inclusive landing, login, cadastro e configuração inicial do perfil). O tema claro é o padrão; a escolha fica salva no navegador. A impressão (PDFs) continua sempre clara.
 
@@ -64,7 +64,7 @@ A aplicação tem **30 rotas** (`frontend/src/routes/index.tsx`), das quais 26 f
 ### Telas comuns
 - `/app` — Dashboard com o painel de próximas consultas e cards por papel (incluindo Lembretes, Livro de Receitas, Diário de refeições e Consultas), badges de mensagens e de notificações não lidas, banner de convites pendentes; erro ao carregar perfil tem tela própria com "tentar novamente"
 - `/profile/setup`, `/profile/edit` — onboarding e edição completa de perfil, com **upload real de foto**
-- `/app/mensagens` — chat por polling (5s), com **envio de imagens** (validação no cliente, preview na bolha), **envio de receitas** (botão de chapéu de chef → escolhe uma receita do livro), indicador de lida e notificação nativa do navegador com a aba em segundo plano. A receita aparece como uma **box** com "Ver receita" e, para quem recebeu, **"Aceitar e salvar"** — que cria uma cópia privada no livro e passa a mostrar "Salva no seu livro →"
+- `/app/mensagens` — chat por polling (5s), com **fotos de perfil** (na lista de conversas, no cabeçalho e ao lado das mensagens da outra pessoa; iniciais quando não há foto), **envio de imagens** (validação no cliente, preview na bolha), **envio de receitas** (botão de chapéu de chef → escolhe uma receita do livro), indicador de lida e notificação nativa do navegador com a aba em segundo plano. A receita aparece como uma **box** com "Ver receita" e, para quem recebeu, **"Aceitar e salvar"** — que cria uma cópia privada no livro e passa a mostrar "Salva no seu livro →"
 - `/app/notificacoes` — caixa de entrada (lembretes, avisos de convite/plano, resumos de conversas), marcar como lida / marcar todas
 - `/app/notificacoes/preferencias` — liga/desliga categorias e define horário de silêncio
 
@@ -101,6 +101,8 @@ Diário de refeições e consultas (nov/2026): API testada ponta a ponta com dua
 - notificações push reais (hoje as notificações só aparecem com o app aberto, via polling)
 
 ## Limites da implementação atual
+
+- **CI com o lint falhando:** o workflow `.github/workflows/ci.yml` (GitHub Actions, adicionado pela equipe em nov/2026) roda `npm run lint` e `npm run build` em todo push e pull request para a `main`. O build passa, mas o lint tem 4 erros antigos — 1 em `FoodSearch.tsx` (atualiza estado dentro de um efeito) e 3 em `Login.tsx` (uso de `any` no login social) —, então o job de frontend fica vermelho até eles serem corrigidos.
 
 - **Login social não fecha sessão** — lacuna mais visível; causa exata descrita acima.
 - **Macros de receitas são estimativas:** só ingredientes que batem com a base TACO local entram na conta; unidades diferentes de g/ml contam como porções do tamanho padrão do alimento.

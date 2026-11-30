@@ -2,7 +2,7 @@
 
 ## Visão geral
 
-O frontend é uma aplicação React com Vite, integrada de ponta a ponta com o backend. A estrutura separa autenticação, perfil, domínios (dieta, receitas, diário de refeições, consultas, notificações, lembretes), páginas e componentes reutilizáveis, e cobre **30 rotas** (4 públicas e 26 protegidas): landing, autenticação, dashboard por papel, gestão de pacientes, planos alimentares e presets, dieta do paciente, livro de receitas, diário de refeições com fotos, consultas, lista de compras, mensagens, notificações, lembretes e perfil.
+O frontend é uma aplicação React com Vite, integrada de ponta a ponta com o backend. A estrutura separa autenticação, perfil, domínios (dieta, receitas, diário de refeições, consultas, notificações, lembretes), páginas e componentes reutilizáveis, e cobre **29 rotas** (4 públicas e 25 protegidas): landing, autenticação, dashboard por papel, gestão de pacientes, planos alimentares e presets, dieta do paciente, livro de receitas, diário de refeições com fotos, consultas, lista de compras, mensagens, notificações, lembretes e perfil.
 
 A navegação é feita com React Router e os formulários com React Hook Form. O estado de sessão e de perfil é compartilhado via Context (`auth/`, `profile/`).
 
@@ -30,7 +30,7 @@ src/
 ├─ config/
 │  └─ env.ts                     # VITE_API_URL (fallback http://127.0.0.1:8000/api/v1)
 ├─ routes/
-│  └─ index.tsx                  # todas as 30 rotas da aplicação
+│  └─ index.tsx                  # todas as 29 rotas da aplicação
 ├─ auth/
 │  ├─ AuthProvider.tsx / context.ts / useAuth.ts
 │  ├─ storage.ts                 # persistência da sessão (local/session storage)
@@ -91,6 +91,7 @@ src/
 │  ├─ AvailabilityCalendar.tsx   # calendário mensal com dias e horários livres do nutricionista
 │  ├─ AvailabilitySettingsModal.tsx  # nutricionista: dias, horário, duração, endereço e link
 │  ├─ UpcomingAppointments.tsx   # painel "Próximas consultas" do Dashboard
+│  ├─ UserAvatar.tsx             # foto de perfil redonda (iniciais quando não há foto), usada no chat
 │  └─ ReminderForm.tsx           # formulário de lembrete
 └─ pages/
    ├─ Home.tsx                   # landing page

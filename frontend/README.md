@@ -124,7 +124,7 @@ Sem `VITE_API_URL`, o app usa `http://127.0.0.1:8000/api/v1`. Sem as variáveis 
 - sugestão de receitas por refeição a partir das receitas próprias, salvas e públicas
 - histórico de peso e histórico de planos
 - lista de compras com compartilhamento via WhatsApp
-- chat com envio de imagens e de receitas (box com "Aceitar e salvar") e notificação nativa do navegador
+- chat com fotos de perfil, envio de imagens e de receitas (box com "Aceitar e salvar") e notificação nativa do navegador
 - caixa de entrada de notificações, preferências e lembretes
 - relatório de adesão em PDF
 - tema claro e escuro, com interruptor (sol/lua) no canto superior direito
