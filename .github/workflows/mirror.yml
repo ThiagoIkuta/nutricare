@@ -1,0 +1,46 @@
+name: Mirror from pedrodris/Projeto-Integrador
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      # Checked out first (and kept in its own directory) so we still have a copy of
+      # this very workflow file after we overwrite the working tree with the source
+      # repo's content below. Without this, the sync below deletes this file (the
+      # source repo doesn't have a .github/workflows/mirror.yml) and the schedule
+      # that would run this workflow again disappears with it.
+      - name: Checkout this mirror repo
+        uses: actions/checkout@v4
+        with:
+          path: mirror-repo
+
+      - name: Sync main from source repo, keeping only this workflow file
+        run: |
+          git clone --branch main --single-branch https://github.com/pedrodris/Projeto-Integrador.git source-repo
+          cd source-repo
+
+          # GITHUB_TOKEN can never create or update files under .github/workflows/
+          # -- this is a hard GitHub restriction with no permission that lifts it
+          # (confirmed: "workflows" isn't a real grantable scope; declaring it
+          # made the whole workflow fail to even start). The source repo has its
+          # own ci.yml now, so a full-tree sync would try to push that file here
+          # and get rejected every time. Drop whatever workflows the source has
+          # and restore only our own -- this mirror exists for Vercel/Render to
+          # pull deployable code from, it never needs to run CI itself.
+          rm -rf .github/workflows
+          mkdir -p .github/workflows
+          cp ../mirror-repo/.github/workflows/mirror.yml .github/workflows/mirror.yml
+
+          git config user.name "mirror-bot"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -m "ci: keep mirror workflow file in place" --allow-empty
+          git push --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" main:main
